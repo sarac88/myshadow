@@ -15,4 +15,6 @@ class AppColors {
   static const Color lightMoon= Color(0xFFF1ECFA);
 
   static const Color violet = Color(0xFF9677DA);
+
+  static const Color cream = Color(0xFFF7EBC6);
 }

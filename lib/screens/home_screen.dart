@@ -3,13 +3,50 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/moon_orb.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  /// El controlador es quien guarda de verdad el texto escrito.
+  final TextEditingController controller = TextEditingController();
+
+  @override
+  void dispose() {
+    // Obligatorio: si no, el controlador se queda en memoria para siempre.
+    controller.dispose();
+    super.dispose();
+  }
+
+  int get wordCount {
+    final trimmed = controller.text.trim();
+    if (trimmed.isEmpty) return 0;
+    // r'\s+' = "uno o más espacios, tabuladores o saltos de línea".
+    return trimmed.split(RegExp(r'\s+')).length;
+  }
+
+  bool get _hasText => controller.text.trim().isNotEmpty;
+
+  void _onAnalyze() {
+    // Paso 6: abrirá el detalle del sueño con la interpretación.
+  }
+
+  void onSave() {
+    // Paso 7: guardará el sueño en el Diario.
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Guardado en tu Diario')),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // ¿Está el teclado abierto? Nos sirve para dejar sitio al escribir.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+
     return Container(
-      // El degradado de tu diseño: Índigo arriba, Noche abajo.
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -19,19 +56,49 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
       child: SafeArea(
-        // Abajo no, porque de eso ya se ocupa la barra de navegación.
         bottom: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             children: [
               const _Header(),
-              const SizedBox(height: 44),
-              const MoonOrb(),
-              const SizedBox(height: 22),
-              const _Greeting(name: 'Sara'),
 
-              // Aquí vendrán el campo de texto y los botones (3d y 3e).
+              // Al escribir, la luna y el saludo se apartan para dejar sitio.
+              if (!keyboardOpen) ...[
+                const SizedBox(height: 28),
+                const MoonOrb(),
+                const SizedBox(height: 18),
+                const _Greeting(name: 'Sara'),
+              ],
+              const SizedBox(height: 28),
+
+              Expanded(
+                child: _DreamField(
+                  controller: controller,
+                  wordCount: wordCount,
+                  onChanged: () => setState(() {}),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              _Actions(
+                enabled: _hasText,
+                onAnalyze: _onAnalyze,
+                onSave: onSave,
+              ),
+              const SizedBox(height: 12),
+
+              Text(
+                '¿Sin tiempo ahora? Guárdalo e interprétalo más tarde desde tu Diario',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontSize: 12,
+                      color: AppColors.lightMoon.withValues(alpha: 0.45),
+                    ),
+              ),
+
+              // Hueco para que la barra flotante no tape la nota.
+              SizedBox(height: keyboardOpen ? 8 : 88),
             ],
           ),
         ),
@@ -69,7 +136,6 @@ class _Greeting extends StatelessWidget {
 
   final String name;
 
-  /// Un "getter": se usa como si fuera una variable, pero calcula su valor.
   String get _salutation {
     final hour = DateTime.now().hour;
     if (hour < 6) return 'Buenas noches';
@@ -84,10 +150,7 @@ class _Greeting extends StatelessWidget {
 
     return Column(
       children: [
-        Text(
-          '$_salutation, $name',
-          style: text.bodyMedium,
-        ),
+        Text('$_salutation, $name', style: text.bodyMedium),
         const SizedBox(height: 10),
         Text(
           '¿Qué soñaste',
@@ -102,6 +165,214 @@ class _Greeting extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// La tarjeta donde se escribe el sueño.
+class _DreamField extends StatelessWidget {
+  const _DreamField({
+    required this.controller,
+    required this.wordCount,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final int wordCount;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+
+    final dreamStyle = text.headlineMedium?.copyWith(
+      fontSize: 19,
+      height: 1.45,
+    );
+
+    final hintStyle = text.bodyMedium?.copyWith(
+      fontSize: 12,
+      color: AppColors.lightMoon.withValues(alpha: 0.45),
+    );
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 18, 16, 16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: TextField(
+              controller: controller,
+              onChanged: (_) => onChanged(),
+              expands: true,
+              maxLines: null,
+              keyboardType: TextInputType.multiline,
+              textAlignVertical: TextAlignVertical.top,
+              cursorColor: AppColors.lavender,
+              style: dreamStyle,
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                isCollapsed: true,
+                hintText:
+                    'Cuéntalo tal como lo recuerdas,\naunque no tenga sentido...',
+                hintStyle: dreamStyle?.copyWith(
+                  color: AppColors.lightMoon.withValues(alpha: 0.35),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Escribe o toca el micro para dictar',
+                      style: hintStyle,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$wordCount ${wordCount == 1 ? 'palabra' : 'palabras'}',
+                      style: hintStyle,
+                    ),
+                  ],
+                ),
+              ),
+              const _MicButton(),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MicButton extends StatelessWidget {
+  const _MicButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {}, // Paso 12: dictado por voz.
+      child: Container(
+        width: 46,
+        height: 46,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.violet.withValues(alpha: 0.33),
+        ),
+        child: const Icon(
+          Icons.mic_none_rounded,
+          size: 22,
+          color: AppColors.lightMoon,
+        ),
+      ),
+    );
+  }
+}
+
+/// Los botones Analizar y Guardar.
+class _Actions extends StatelessWidget {
+  const _Actions({
+    required this.enabled,
+    required this.onAnalyze,
+    required this.onSave,
+  });
+
+  final bool enabled;
+  final VoidCallback onAnalyze;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = Theme.of(context).textTheme.titleMedium;
+
+    return Opacity(
+      // Mientras no haya texto, los botones se ven apagados.
+      opacity: enabled ? 1.0 : 0.45,
+      child: Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              onTap: enabled ? onAnalyze : null,
+              child: Container(
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(28),
+                  gradient: const LinearGradient(
+                    colors: [AppColors.lightMoon, AppColors.cream],
+                  ),
+                  boxShadow: enabled
+                      ? [
+                          BoxShadow(
+                            color: AppColors.lightMoon.withValues(alpha: 0.28),
+                            blurRadius: 26,
+                            spreadRadius: 1,
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.auto_awesome,
+                      size: 18,
+                      color: AppColors.night,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Analizar',
+                      style: label?.copyWith(color: AppColors.night),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: GestureDetector(
+              onTap: enabled ? onSave : null,
+              child: Container(
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: AppColors.lightMoon.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.bookmark_border_rounded,
+                      size: 18,
+                      color: AppColors.lightMoon,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Guardar',
+                      style: label?.copyWith(color: AppColors.lightMoon),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
