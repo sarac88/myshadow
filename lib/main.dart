@@ -15,7 +15,7 @@ class MyShadowApp extends StatelessWidget {
     return MaterialApp(
       title: 'MyShadow',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark, 
+      theme: AppTheme.dark,
       home: const AppShell(),
     );
   }

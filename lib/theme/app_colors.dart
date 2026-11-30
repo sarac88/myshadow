@@ -12,7 +12,7 @@ class AppColors {
 
   static const Color lavender = Color(0xFFC4AEF0);
 
-  static const Color lightMoon= Color(0xFFF1ECFA);
+  static const Color lightMoon = Color(0xFFF1ECFA);
 
   static const Color violet = Color(0xFF9677DA);
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../utils/dates.dart';
 import '../widgets/moon_orb.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -137,7 +138,7 @@ class _Header extends StatelessWidget {
       children: [
         Text('MYSHADOW', style: label),
         Text(
-          _formatShortDate(DateTime.now()),
+          formatShortDate(DateTime.now()),
           style: label?.copyWith(
             color: AppColors.lightMoon.withValues(alpha: 0.55),
           ),
@@ -394,24 +395,4 @@ class _Actions extends StatelessWidget {
       ),
     );
   }
-}
-
-const List<String> _monthLabels = [
-  'ENE',
-  'FEB',
-  'MAR',
-  'ABR',
-  'MAY',
-  'JUN',
-  'JUL',
-  'AGO',
-  'SEP',
-  'OCT',
-  'NOV',
-  'DIC',
-];
-
-/// Convierte un DateTime en "12 NOV".
-String _formatShortDate(DateTime date) {
-  return '${date.day} ${_monthLabels[date.month - 1]}';
 }

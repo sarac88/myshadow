@@ -36,18 +36,15 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-		// El contenido pasa por DEBAJO de la barra flotante.
-		extendBody: true,
+      // El contenido pasa por DEBAJO de la barra flotante.
+      extendBody: true,
 
-		body: IndexedStack(
-			index: currentIndex,
-			children: screens,
-		),
+      body: IndexedStack(index: currentIndex, children: screens),
 
-		bottomNavigationBar: _NavBar(
-			currentIndex: currentIndex,
-			onTap: onTabTapped,
-		),
+      bottomNavigationBar: _NavBar(
+        currentIndex: currentIndex,
+        onTap: onTabTapped,
+      ),
     );
   }
 }
@@ -152,10 +149,8 @@ class _NavItem extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 label,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontSize: 15,
-                      color: AppColors.lavender,
-                    ),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontSize: 15, color: AppColors.lavender),
               ),
             ],
           ],
