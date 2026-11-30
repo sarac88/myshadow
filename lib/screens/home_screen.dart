@@ -14,9 +14,22 @@ class _HomeScreenState extends State<HomeScreen> {
   /// El controlador es quien guarda de verdad el texto escrito.
   final TextEditingController controller = TextEditingController();
 
+  // Nos dice si el campo tiene el cursor dentro.
+  final FocusNode focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // Cuando el campo gana o pierde el foco, hay que redibujar.
+    focusNode.addListener(_onFocusChanged);
+  }
+
+  void _onFocusChanged() => setState(() {});
+
   @override
   void dispose() {
-    // Obligatorio: si no, el controlador se queda en memoria para siempre.
+    focusNode.removeListener(_onFocusChanged);
+    focusNode.dispose();
     controller.dispose();
     super.dispose();
   }
@@ -36,70 +49,74 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void onSave() {
     // Paso 7: guardará el sueño en el Diario.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Guardado en tu Diario')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Guardado en tu Diario')));
   }
 
   @override
   Widget build(BuildContext context) {
-    // ¿Está el teclado abierto? Nos sirve para dejar sitio al escribir.
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // ¿Está escribiendo? Lo sabemos por el foco, no por el teclado.
+    final isWriting = focusNode.hasFocus;
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.indigo, AppColors.night],
-          stops: [0.0, 0.55],
+    return GestureDetector(
+      // Al tocar fuera del campo, se cierra el teclado.
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [AppColors.indigo, AppColors.night],
+            stops: [0.0, 0.55],
+          ),
         ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            children: [
-              const _Header(),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              children: [
+                const _Header(),
 
-              // Al escribir, la luna y el saludo se apartan para dejar sitio.
-              if (!keyboardOpen) ...[
+                // Al escribir, la luna y el saludo se apartan para dejar sitio.
+                if (!isWriting) ...[
+                  const SizedBox(height: 28),
+                  const MoonOrb(),
+                  const SizedBox(height: 18),
+                  const _Greeting(name: 'Sara'),
+                ],
                 const SizedBox(height: 28),
-                const MoonOrb(),
-                const SizedBox(height: 18),
-                const _Greeting(name: 'Sara'),
-              ],
-              const SizedBox(height: 28),
 
-              Expanded(
-                child: _DreamField(
-                  controller: controller,
-                  wordCount: wordCount,
-                  onChanged: () => setState(() {}),
+                Expanded(
+                  child: _DreamField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    wordCount: wordCount,
+                    onChanged: () => setState(() {}),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-              _Actions(
-                enabled: _hasText,
-                onAnalyze: _onAnalyze,
-                onSave: onSave,
-              ),
-              const SizedBox(height: 12),
+                _Actions(
+                  enabled: _hasText,
+                  onAnalyze: _onAnalyze,
+                  onSave: onSave,
+                ),
+                const SizedBox(height: 12),
 
-              Text(
-                '¿Sin tiempo ahora? Guárdalo e interprétalo más tarde desde tu Diario',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontSize: 12,
-                      color: AppColors.lightMoon.withValues(alpha: 0.45),
-                    ),
-              ),
+                Text(
+                  '¿Sin tiempo ahora? Guárdalo e interprétalo más tarde desde tu Diario',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: 12,
+                    color: AppColors.lightMoon.withValues(alpha: 0.45),
+                  ),
+                ),
 
-              // Hueco para que la barra flotante no tape la nota.
-              SizedBox(height: keyboardOpen ? 8 : 88),
-            ],
+                // Hueco para que la barra flotante no tape la nota.
+                SizedBox(height: isWriting ? 8 : 88),
+              ],
+            ),
           ),
         ),
       ),
@@ -173,11 +190,13 @@ class _Greeting extends StatelessWidget {
 class _DreamField extends StatelessWidget {
   const _DreamField({
     required this.controller,
+    required this.focusNode,
     required this.wordCount,
     required this.onChanged,
   });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final int wordCount;
   final VoidCallback onChanged;
 
@@ -208,6 +227,7 @@ class _DreamField extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: controller,
+              focusNode: focusNode,
               onChanged: (_) => onChanged(),
               expands: true,
               maxLines: null,
@@ -218,8 +238,7 @@ class _DreamField extends StatelessWidget {
               decoration: InputDecoration(
                 border: InputBorder.none,
                 isCollapsed: true,
-                hintText:
-                    'Cuéntalo tal como lo recuerdas,\naunque no tenga sentido...',
+                hintText: 'Cuéntalo tal como lo recuerdas,\naunque no tenga sentido...',
                 hintStyle: dreamStyle?.copyWith(
                   color: AppColors.lightMoon.withValues(alpha: 0.35),
                 ),
@@ -261,7 +280,7 @@ class _MicButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {}, // Paso 12: dictado por voz.
+      onTap: () => FocusScope.of(context).unfocus(),
       child: Container(
         width: 46,
         height: 46,
@@ -378,8 +397,18 @@ class _Actions extends StatelessWidget {
 }
 
 const List<String> _monthLabels = [
-  'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN',
-  'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC',
+  'ENE',
+  'FEB',
+  'MAR',
+  'ABR',
+  'MAY',
+  'JUN',
+  'JUL',
+  'AGO',
+  'SEP',
+  'OCT',
+  'NOV',
+  'DIC',
 ];
 
 /// Convierte un DateTime en "12 NOV".

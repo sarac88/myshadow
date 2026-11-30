@@ -1,6 +1,6 @@
 import '../models/dream.dart';
 
-/// Sueños de ejemplo. Desaparecerán cuando conectemos la API.
+/// Sueños de ejemplo.
 final List<Dream> mockDreams = [
   Dream(
     id: '1',
