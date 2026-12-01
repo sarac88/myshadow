@@ -5,6 +5,7 @@ import '../models/dream.dart';
 import '../theme/app_colors.dart';
 import '../utils/dates.dart';
 import '../widgets/dream_card.dart';
+import 'dream_detail_sheet.dart';
 
 class JournalScreen extends StatefulWidget {
   const JournalScreen({super.key});
@@ -27,7 +28,7 @@ class _JournalScreenState extends State<JournalScreen> {
 
   /// Todas las etiquetas que existen, sin repetir y ordenadas.
   List<String> get _allTags {
-    final tags = <String>{}; // un Set no admite duplicados
+    final tags = <String>{}; 
     for (final dream in mockDreams) {
       tags.addAll(dream.tags);
     }
@@ -108,9 +109,7 @@ class _JournalScreenState extends State<JournalScreen> {
                           for (final dream in entry.value)
                             DreamCard(
                               dream: dream,
-                              onTap: () {
-                                // Paso 6: abrir el detalle del sueño.
-                              },
+                              onTap: () => showDreamDetail(context, dream),
                             ),
                           const SizedBox(height: 10),
                         ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_shadow/widgets/buttons.dart';
 
 import '../theme/app_colors.dart';
 import '../utils/dates.dart';
@@ -314,85 +315,26 @@ class _Actions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = Theme.of(context).textTheme.titleMedium;
-
-    return Opacity(
-      // Mientras no haya texto, los botones se ven apagados.
-      opacity: enabled ? 1.0 : 0.45,
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: enabled ? onAnalyze : null,
-              child: Container(
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28),
-                  gradient: const LinearGradient(
-                    colors: [AppColors.lightMoon, AppColors.cream],
-                  ),
-                  boxShadow: enabled
-                      ? [
-                          BoxShadow(
-                            color: AppColors.lightMoon.withValues(alpha: 0.28),
-                            blurRadius: 26,
-                            spreadRadius: 1,
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.auto_awesome,
-                      size: 18,
-                      color: AppColors.night,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Analizar',
-                      style: label?.copyWith(color: AppColors.night),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+    return Row(
+      children: [
+        Expanded(
+          child: PrimaryButton(
+            label: 'Analizar',
+            icon: Icons.auto_awesome,
+            enabled: enabled,
+            onTap: onAnalyze,
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: GestureDetector(
-              onTap: enabled ? onSave : null,
-              child: Container(
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
-                    color: AppColors.lightMoon.withValues(alpha: 0.25),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.bookmark_border_rounded,
-                      size: 18,
-                      color: AppColors.lightMoon,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Guardar',
-                      style: label?.copyWith(color: AppColors.lightMoon),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: SecondaryButton(
+            label: 'Guardar',
+            icon: Icons.bookmark_border_rounded,
+            enabled: enabled,
+            onTap: onSave,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

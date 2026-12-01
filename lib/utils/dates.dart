@@ -45,3 +45,11 @@ String formatCardDate(DateTime date) {
 String formatMonthTitle(DateTime date) {
   return '${monthsLong[date.month - 1].toUpperCase()} ${date.year}';
 }
+
+/// "11 de noviembre de 2026 · 07:32" — para el detalle del sueño.
+String formatLongDate(DateTime date) {
+  final hour = date.hour.toString().padLeft(2, '0');
+  final minute = date.minute.toString().padLeft(2, '0');
+  return '${date.day} de ${monthsLong[date.month - 1]} '
+      'de ${date.year} · $hour:$minute';
+}
