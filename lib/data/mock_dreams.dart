@@ -60,3 +60,10 @@ final List<Dream> mockDreams = [
     tags: ['Montaña'],
   ),
 ];
+
+/// Interpretación falsa, hasta que conectemos la IA (Paso 12).
+String fakeInterpretation() {
+  return 'Las imágenes de este sueño apuntan a algo que todavía no has '
+      'puesto en palabras. Fíjate en qué sentías al despertar: suele decir '
+      'más que lo que ocurría en la escena.';
+}

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../data/mock_dreams.dart';
+import '../models/dream.dart';
 import '../screens/explore_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/journal_screen.dart';
@@ -16,34 +18,48 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  /// El estado: qué pestaña está seleccionada (0 = Inicio).
-  int currentIndex = 0;
+  /// Qué pestaña está seleccionada (0 = Inicio).
+  int _currentIndex = 0;
 
-  static const List<Widget> screens = [
-    HomeScreen(),
-    JournalScreen(),
-    ExploreScreen(),
-    ProfileScreen(),
-  ];
+  /// Todos los sueños de la app. Copia mutable de los de ejemplo.
+  final List<Dream> _dreams = List.of(mockDreams);
 
-  void onTabTapped(int index) {
-    // setState le dice a Flutter: "algo ha cambiado, vuelve a dibujarme".
+  void _onTabTapped(int index) {
     setState(() {
-      currentIndex = index;
+      _currentIndex = index;
+    });
+  }
+
+  /// Añade un sueño nuevo al principio de la lista.
+  void _addDream(Dream dream) {
+    setState(() {
+      _dreams.insert(0, dream);
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    // Ya no puede ser "static const": las pantallas reciben datos
+    // y funciones que cambian en cada build.
+    final screens = <Widget>[
+      HomeScreen(
+        onDreamCreated: _addDream,
+        onOpenJournal: () => _onTabTapped(1),
+      ),
+      JournalScreen(dreams: _dreams),
+      const ExploreScreen(),
+      const ProfileScreen(),
+    ];
+
     return Scaffold(
-      // El contenido pasa por DEBAJO de la barra flotante.
       extendBody: true,
-
-      body: IndexedStack(index: currentIndex, children: screens),
-
+      body: IndexedStack(
+        index: _currentIndex,
+        children: screens,
+      ),
       bottomNavigationBar: _NavBar(
-        currentIndex: currentIndex,
-        onTap: onTabTapped,
+        currentIndex: _currentIndex,
+        onTap: _onTabTapped,
       ),
     );
   }

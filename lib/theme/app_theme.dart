@@ -8,11 +8,9 @@ class AppTheme {
 
   /// El tema oscuro de MyShadow.
   static ThemeData get dark {
-    // Partimos del tema oscuro que trae Flutter y le cambiamos lo nuestro.
     final base = ThemeData.dark(useMaterial3: true);
 
     return base.copyWith(
-      // Color de fondo de todos los Scaffold de la app.
       scaffoldBackgroundColor: AppColors.night,
 
       // La paleta que usan los widgets de Material por defecto.

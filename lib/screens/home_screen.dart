@@ -1,12 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:my_shadow/screens/dream_detail_sheet.dart';
 import 'package:my_shadow/widgets/buttons.dart';
 
+import '../data/mock_dreams.dart';
+import '../models/dream.dart';
 import '../theme/app_colors.dart';
 import '../utils/dates.dart';
 import '../widgets/moon_orb.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    required this.onDreamCreated,
+    required this.onOpenJournal,
+  });
+
+  /// Avisa al armazón de que hay un sueño nuevo.
+  final ValueChanged<Dream> onDreamCreated;
+
+  /// Pide al armazón que cambie a la pestaña Diario.
+  final VoidCallback onOpenJournal;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -45,14 +58,32 @@ class _HomeScreenState extends State<HomeScreen> {
 
   bool get _hasText => controller.text.trim().isNotEmpty;
 
-  void _onAnalyze() {
-    // Paso 6: abrirá el detalle del sueño con la interpretación.
+    /// Deja el campo limpio después de guardar.
+  void _clearField() {
+    controller.clear();
+    focusNode.unfocus();
+    setState(() {});
   }
 
-  void onSave() {
-    // Paso 7: guardará el sueño en el Diario.
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Guardado en tu Diario')));
+  void _onAnalyze() {
+    final dream = Dream.draft(
+      controller.text,
+      interpretation: fakeInterpretation(),
+    );
+    widget.onDreamCreated(dream);
+    _clearField();
+    showDreamDetail(context, dream);
+  }
+
+  void _onSave() {
+    final dream = Dream.draft(controller.text);
+    widget.onDreamCreated(dream);
+    _clearField();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Guardado en tu Diario')),
+    );
+    widget.onOpenJournal();
   }
 
   @override
@@ -102,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _Actions(
                   enabled: _hasText,
                   onAnalyze: _onAnalyze,
-                  onSave: onSave,
+                  onSave: _onSave,
                 ),
                 const SizedBox(height: 12),
 
@@ -238,42 +269,42 @@ class _DreamField extends StatelessWidget {
               cursorColor: AppColors.lavender,
               style: dreamStyle,
               decoration: InputDecoration(
-                border: InputBorder.none,
-                isCollapsed: true,
-                hintText: 'Cuéntalo tal como lo recuerdas,\naunque no tenga sentido...',
-                hintStyle: dreamStyle?.copyWith(
-                  color: AppColors.lightMoon.withValues(alpha: 0.35),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Escribe o toca el micro para dictar',
-                      style: hintStyle,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '$wordCount ${wordCount == 1 ? 'palabra' : 'palabras'}',
-                      style: hintStyle,
-                    ),
-                  ],
-                ),
-              ),
-              const _MicButton(),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+					border: InputBorder.none,
+					isCollapsed: true,
+					hintText: 'Cuéntalo tal como lo recuerdas,\naunque no tenga sentido...',
+					hintStyle: dreamStyle?.copyWith(
+					color: AppColors.lightMoon.withValues(alpha: 0.35),
+					),
+				),
+				),
+			),
+        	const SizedBox(height: 12),
+			Row(
+				crossAxisAlignment: CrossAxisAlignment.end,
+				children: [
+				Expanded(
+					child: Column(
+					crossAxisAlignment: CrossAxisAlignment.start,
+					children: [
+						Text(
+						'Escribe o toca el micro para dictar',
+						style: hintStyle,
+						),
+						const SizedBox(height: 2),
+						Text(
+						'$wordCount ${wordCount == 1 ? 'palabra' : 'palabras'}',
+						style: hintStyle,
+						),
+					],
+					),
+				),
+				const _MicButton(),
+				],
+			),
+			],
+		),
+	);
+	}
 }
 
 class _MicButton extends StatelessWidget {

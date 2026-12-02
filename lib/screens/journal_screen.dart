@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_dreams.dart';
 import '../models/dream.dart';
 import '../theme/app_colors.dart';
 import '../utils/dates.dart';
@@ -8,7 +7,9 @@ import '../widgets/dream_card.dart';
 import 'dream_detail_sheet.dart';
 
 class JournalScreen extends StatefulWidget {
-  const JournalScreen({super.key});
+  const JournalScreen({super.key, required this.dreams});
+
+  final List<Dream> dreams;
 
   @override
   State<JournalScreen> createState() => _JournalScreenState();
@@ -29,7 +30,7 @@ class _JournalScreenState extends State<JournalScreen> {
   /// Todas las etiquetas que existen, sin repetir y ordenadas.
   List<String> get _allTags {
     final tags = <String>{}; 
-    for (final dream in mockDreams) {
+    for (final dream in widget.dreams) {
       tags.addAll(dream.tags);
     }
     return tags.toList()..sort();
@@ -39,7 +40,7 @@ class _JournalScreenState extends State<JournalScreen> {
   List<Dream> get _filteredDreams {
     final query = _searchController.text.trim().toLowerCase();
 
-    final result = mockDreams.where((dream) {
+    final result = widget.dreams.where((dream) {
       final matchesTag = _activeTag == null || dream.tags.contains(_activeTag);
 
       final matchesQuery =
