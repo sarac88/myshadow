@@ -173,12 +173,7 @@ class _FadedStory extends StatelessWidget {
         stops: [0.0, 0.6, 1.0],
       ).createShader(bounds),
       blendMode: BlendMode.dstIn,
-      child: Text(
-        text,
-        maxLines: 7,
-        overflow: TextOverflow.clip,
-        style: style,
-      ),
+      child: Text(text, maxLines: 7, overflow: TextOverflow.clip, style: style),
     );
   }
 }
@@ -208,10 +203,8 @@ class _ExpandButton extends StatelessWidget {
           const SizedBox(width: 12),
           Text(
             'Ver sueño completo',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontSize: 14,
-                  color: AppColors.lightMoon,
-                ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontSize: 14, color: AppColors.lightMoon),
           ),
         ],
       ),
@@ -318,7 +311,9 @@ class _CloseButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.lightMoon.withValues(alpha: 0.22)),
+          border: Border.all(
+            color: AppColors.lightMoon.withValues(alpha: 0.22),
+          ),
         ),
         child: Icon(
           Icons.close_rounded,

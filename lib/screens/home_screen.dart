@@ -58,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   bool get _hasText => controller.text.trim().isNotEmpty;
 
-    /// Deja el campo limpio después de guardar.
+  /// Deja el campo limpio después de guardar.
   void _clearField() {
     controller.clear();
     focusNode.unfocus();
@@ -80,9 +80,8 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.onDreamCreated(dream);
     _clearField();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Guardado en tu Diario')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Guardado en tu Diario')));
     widget.onOpenJournal();
   }
 
@@ -269,42 +268,42 @@ class _DreamField extends StatelessWidget {
               cursorColor: AppColors.lavender,
               style: dreamStyle,
               decoration: InputDecoration(
-					border: InputBorder.none,
-					isCollapsed: true,
-					hintText: 'Cuéntalo tal como lo recuerdas,\naunque no tenga sentido...',
-					hintStyle: dreamStyle?.copyWith(
-					color: AppColors.lightMoon.withValues(alpha: 0.35),
-					),
-				),
-				),
-			),
-        	const SizedBox(height: 12),
-			Row(
-				crossAxisAlignment: CrossAxisAlignment.end,
-				children: [
-				Expanded(
-					child: Column(
-					crossAxisAlignment: CrossAxisAlignment.start,
-					children: [
-						Text(
-						'Escribe o toca el micro para dictar',
-						style: hintStyle,
-						),
-						const SizedBox(height: 2),
-						Text(
-						'$wordCount ${wordCount == 1 ? 'palabra' : 'palabras'}',
-						style: hintStyle,
-						),
-					],
-					),
-				),
-				const _MicButton(),
-				],
-			),
-			],
-		),
-	);
-	}
+                border: InputBorder.none,
+                isCollapsed: true,
+                hintText: 'Cuéntalo tal como lo recuerdas,\naunque no tenga sentido...',
+                hintStyle: dreamStyle?.copyWith(
+                  color: AppColors.lightMoon.withValues(alpha: 0.35),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Escribe o toca el micro para dictar',
+                      style: hintStyle,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$wordCount ${wordCount == 1 ? 'palabra' : 'palabras'}',
+                      style: hintStyle,
+                    ),
+                  ],
+                ),
+              ),
+              const _MicButton(),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _MicButton extends StatelessWidget {

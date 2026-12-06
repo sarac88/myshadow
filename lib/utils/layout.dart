@@ -10,5 +10,7 @@ const double kNavBarMargin = 12;
 /// no tape el contenido. Incluye la zona segura del dispositivo,
 /// que cambia según el móvil.
 double navBarSpace(BuildContext context) {
-  return kNavBarHeight + kNavBarMargin + MediaQuery.viewPaddingOf(context).bottom;
+  return kNavBarHeight +
+      kNavBarMargin +
+      MediaQuery.viewPaddingOf(context).bottom;
 }

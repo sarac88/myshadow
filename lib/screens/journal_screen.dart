@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:my_shadow/widgets/pill_chip.dart';
 
 import '../models/dream.dart';
 import '../theme/app_colors.dart';
 import '../utils/dates.dart';
 import '../widgets/dream_card.dart';
+import '../widgets/screen_header.dart';
 import 'dream_detail_sheet.dart';
 
 class JournalScreen extends StatefulWidget {
@@ -29,7 +31,7 @@ class _JournalScreenState extends State<JournalScreen> {
 
   /// Todas las etiquetas que existen, sin repetir y ordenadas.
   List<String> get _allTags {
-    final tags = <String>{}; 
+    final tags = <String>{};
     for (final dream in widget.dreams) {
       tags.addAll(dream.tags);
     }
@@ -78,7 +80,11 @@ class _JournalScreenState extends State<JournalScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 8),
-            const _JournalHeader(),
+            const ScreenHeader(
+              title: 'Diario de ',
+              titleAccent: 'sueños',
+              subtitle: 'Un lugar para volver a tus noches.',
+            ),
             const SizedBox(height: 22),
 
             _SearchField(
@@ -118,75 +124,6 @@ class _JournalScreenState extends State<JournalScreen> {
                     ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _JournalHeader extends StatelessWidget {
-  const _JournalHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Un Text con dos estilos distintos dentro.
-              Text.rich(
-                const TextSpan(
-                  children: [
-                    TextSpan(text: 'Diario de '),
-                    TextSpan(
-                      text: 'sueños',
-                      style: TextStyle(
-                        fontStyle: FontStyle.italic,
-                        color: AppColors.lavender,
-                      ),
-                    ),
-                  ],
-                ),
-                style: text.headlineMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Un lugar para volver a tus noches.',
-                style: text.bodyMedium?.copyWith(fontSize: 13),
-              ),
-            ],
-          ),
-        ),
-        const _ThemeToggleButton(),
-      ],
-    );
-  }
-}
-
-class _ThemeToggleButton extends StatelessWidget {
-  const _ThemeToggleButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {}, // Paso 11: cambiar entre tema claro y oscuro.
-      child: Container(
-        width: 50,
-        height: 50,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: AppColors.violet.withValues(alpha: 0.28),
-        ),
-        child: const Icon(
-          Icons.nightlight_round,
-          size: 22,
-          color: AppColors.lightMoon,
         ),
       ),
     );
@@ -247,62 +184,18 @@ class _TagFilters extends StatelessWidget {
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
-          _TagChip(
+          PillChip(
             label: 'Todos',
             isActive: activeTag == null,
             onTap: () => onSelected(null),
           ),
           for (final tag in tags)
-            _TagChip(
+            PillChip(
               label: tag,
               isActive: activeTag == tag,
               onTap: () => onSelected(tag),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _TagChip extends StatelessWidget {
-  const _TagChip({
-    required this.label,
-    required this.isActive,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isActive;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
-    return Padding(
-      padding: const EdgeInsets.only(right: 10),
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          decoration: BoxDecoration(
-            color: isActive ? AppColors.lavender : Colors.transparent,
-            borderRadius: BorderRadius.circular(21),
-            border: Border.all(
-              color: isActive
-                  ? AppColors.lavender
-                  : AppColors.lightMoon.withValues(alpha: 0.22),
-            ),
-          ),
-          child: Text(
-            label,
-            style: text.bodyMedium?.copyWith(
-              fontSize: 14,
-              color: isActive ? AppColors.night : AppColors.lightMoon,
-            ),
-          ),
-        ),
       ),
     );
   }

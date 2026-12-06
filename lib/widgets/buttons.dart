@@ -48,9 +48,7 @@ class PrimaryButton extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 label,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
+                style: Theme.of(context).textTheme.titleMedium
                     ?.copyWith(color: AppColors.night),
               ),
             ],
@@ -98,9 +96,7 @@ class SecondaryButton extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 label,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
+                style: Theme.of(context).textTheme.titleMedium
                     ?.copyWith(color: AppColors.lightMoon),
               ),
             ],
