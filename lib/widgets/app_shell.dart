@@ -48,7 +48,7 @@ class _AppShellState extends State<AppShell> {
       ),
       JournalScreen(dreams: _dreams),
       const ExploreScreen(),
-      const ProfileScreen(),
+      ProfileScreen(dreams: _dreams),
     ];
 
     return Scaffold(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_shadow/widgets/section_title.dart';
 
 import '../data/explore_content.dart';
 import '../models/archetype.dart';
@@ -72,7 +73,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           const SizedBox(height: 32),
 
           if (_category == 0) ...[
-            const _SectionTitle(
+            const SectionTitle(
               title: 'Arquetipos',
               hint: 'Figuras que habitan tus sueños',
             ),
@@ -244,35 +245,6 @@ class _ArchetypeImage extends StatelessWidget {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title, this.hint});
-
-  final String title;
-  final String? hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final styles = Theme.of(context).textTheme;
-    final hintText = hint;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 26),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: styles.titleMedium?.copyWith(fontSize: 18),
-            ),
-          ),
-          if (hintText != null)
-            Text(hintText, style: styles.bodyMedium?.copyWith(fontSize: 13)),
-        ],
-      ),
-    );
-  }
-}
-
 class _ArchetypeCarousel extends StatelessWidget {
   const _ArchetypeCarousel();
 
@@ -340,7 +312,7 @@ class _JourneySection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle(title: 'El viaje de individuación'),
+        const SectionTitle(title: 'El viaje de individuación'),
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 26),

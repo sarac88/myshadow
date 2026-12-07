@@ -29,7 +29,7 @@ class PrimaryButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
             gradient: const LinearGradient(
-              colors: [AppColors.lightMoon, AppColors.cream],
+              colors: [AppColors.lightMoon, AppColors.spark],
             ),
             boxShadow: enabled
                 ? [
