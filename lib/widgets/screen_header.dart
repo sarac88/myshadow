@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_shadow/widgets/theme_toggle_button.dart';
 
 import '../theme/app_colors.dart';
 
@@ -52,33 +53,8 @@ class ScreenHeader extends StatelessWidget {
             ],
           ),
         ),
-        const _ThemeToggleButton(),
+        const ThemeToggleButton(),
       ],
-    );
-  }
-}
-
-class _ThemeToggleButton extends StatelessWidget {
-  const _ThemeToggleButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {}, // Paso 11: cambiar entre tema claro y oscuro.
-      child: Container(
-        width: 50,
-        height: 50,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: AppColors.violet.withValues(alpha: 0.28),
-        ),
-        child: const Icon(
-          Icons.nightlight_sharp,
-          size: 22,
-          color: AppColors.lightMoon,
-        ),
-      ),
     );
   }
 }
