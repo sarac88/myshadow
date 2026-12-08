@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:my_shadow/screens/dream_detail_sheet.dart';
-import 'package:my_shadow/widgets/buttons.dart';
 
 import '../data/mock_dreams.dart';
 import '../models/dream.dart';
 import '../theme/app_colors.dart';
 import '../utils/dates.dart';
+import '../utils/layout.dart';
+import '../widgets/buttons.dart';
 import '../widgets/moon_orb.dart';
+import 'dream_detail_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -145,8 +146,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                // Hueco para que la barra flotante no tape la nota.
-                SizedBox(height: isWriting ? 8 : 88),
+                
+            	// Hueco para que la barra flotante nunca tape los botones.
+                SizedBox(height: navBarSpace(context) + 8),
               ],
             ),
           ),
@@ -236,9 +238,10 @@ class _DreamField extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    final dreamStyle = text.headlineMedium?.copyWith(
-      fontSize: 19,
-      height: 1.45,
+    final dreamStyle = text.bodyMedium?.copyWith(
+      fontSize: 17,
+      height: 1.5,
+      color: AppColors.lightMoon,
     );
 
     final hintStyle = text.bodyMedium?.copyWith(
