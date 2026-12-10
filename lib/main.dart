@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_shadow/widgets/app_shell.dart';
 
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -16,7 +16,7 @@ class MyShadowApp extends StatelessWidget {
       title: 'MyShadow',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      home: const AppShell(),
+      home: const SplashScreen(),
     );
   }
 }

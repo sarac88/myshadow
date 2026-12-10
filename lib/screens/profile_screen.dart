@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:my_shadow/widgets/progress_bar.dart';
 import 'package:my_shadow/widgets/theme_toggle_button.dart';
 
 import '../data/profile_content.dart';
@@ -209,29 +210,6 @@ class _StageCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Barra de progreso fina y redondeada.
-class ProgressBar extends StatelessWidget {
-  const ProgressBar({super.key, required this.value, required this.color});
-
-  /// De 0.0 a 1.0.
-  final double value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(3),
-      child: LinearProgressIndicator(
-        value: value,
-        minHeight: 6,
-        backgroundColor: AppColors.lightMoon.withValues(alpha: 0.12),
-        // El color se pide como animación; esta nunca se mueve.
-        valueColor: AlwaysStoppedAnimation<Color>(color),
       ),
     );
   }

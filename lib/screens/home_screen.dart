@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_shadow/widgets/wordmark.dart';
 
 import '../data/mock_dreams.dart';
 import '../models/dream.dart';
@@ -169,7 +170,7 @@ class _Header extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text('MYSHADOW', style: label),
+        const Wordmark(),
         Text(
           formatShortDate(DateTime.now()),
           style: label?.copyWith(
