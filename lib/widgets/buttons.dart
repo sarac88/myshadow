@@ -102,7 +102,6 @@ class SecondaryButton extends StatelessWidget {
                 Icon(iconData, size: 18, color: AppColors.lightMoon),
                 const SizedBox(width: 8),
               ],
-              const SizedBox(width: 8),
               Text(
                 label,
                 style: Theme.of(context).textTheme.titleMedium

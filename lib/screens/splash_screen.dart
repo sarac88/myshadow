@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:my_shadow/screens/login_screens.dart';
+import 'package:my_shadow/screens/login_screen.dart';
 import 'package:my_shadow/widgets/wordmark.dart';
 
 import '../theme/app_colors.dart';
