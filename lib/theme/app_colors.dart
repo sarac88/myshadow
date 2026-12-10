@@ -27,4 +27,6 @@ class AppColors {
 	
 	static const Color dataVerdigris = Color(0xFF3F968A);
 
+  	static const Color error = dataRubedo;
+
 }

@@ -7,18 +7,20 @@ class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
     required this.label,
-    required this.icon,
     required this.onTap,
     this.enabled = true,
+	this.icon,
   });
 
   final String label;
-  final IconData icon;
+  final IconData? icon;
   final VoidCallback onTap;
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
+	final iconData = icon;
+	
     return Opacity(
       opacity: enabled ? 1.0 : 0.45,
       child: GestureDetector(
@@ -44,8 +46,10 @@ class PrimaryButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: AppColors.night),
-              const SizedBox(width: 8),
+              if (iconData != null) ...[
+                Icon(iconData, size: 18, color: AppColors.night),
+                const SizedBox(width: 8),
+              ],
               Text(
                 label,
                 style: Theme.of(context).textTheme.titleMedium
@@ -64,18 +68,20 @@ class SecondaryButton extends StatelessWidget {
   const SecondaryButton({
     super.key,
     required this.label,
-    required this.icon,
+    this.icon,
     required this.onTap,
     this.enabled = true,
   });
 
   final String label;
-  final IconData icon;
+  final IconData? icon;
   final VoidCallback onTap;
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
+	final iconData = icon;
+
     return Opacity(
       opacity: enabled ? 1.0 : 0.45,
       child: GestureDetector(
@@ -92,7 +98,10 @@ class SecondaryButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: AppColors.lightMoon),
+              if (iconData != null) ...[
+                Icon(iconData, size: 18, color: AppColors.lightMoon),
+                const SizedBox(width: 8),
+              ],
               const SizedBox(width: 8),
               Text(
                 label,

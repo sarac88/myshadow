@@ -1,10 +1,10 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:my_shadow/screens/login_screens.dart';
 import 'package:my_shadow/widgets/wordmark.dart';
 
 import '../theme/app_colors.dart';
-import '../widgets/app_shell.dart';
 import '../widgets/moon_orb.dart';
 import '../widgets/progress_bar.dart';
 
@@ -38,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen>
       curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
     );
 
-    _controller.forward().then((_) => _goToApp());
+    _controller.forward().then((_) => _goToLogin());
   }
 
   @override
@@ -48,7 +48,7 @@ class _SplashScreenState extends State<SplashScreen>
     super.dispose();
   }
 
-  void _goToApp() {
+  void _goToLogin() {
     // Han pasado 2,6 segundos: esta pantalla puede haber desaparecido ya.
     // Sin este guardia, usar el context daría error.
     if (!mounted) return;
@@ -57,7 +57,7 @@ class _SplashScreenState extends State<SplashScreen>
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 600),
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const AppShell(),
+            const LoginScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(opacity: animation, child: child);
         },
