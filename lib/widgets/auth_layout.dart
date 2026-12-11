@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import 'moon_orb.dart';
 import 'wordmark.dart';
 
@@ -23,6 +23,7 @@ class AuthLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return Scaffold(
       body: Stack(
@@ -37,8 +38,8 @@ class AuthLayout extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    AppColors.violet.withValues(alpha: 0.35),
-                    AppColors.violet.withValues(alpha: 0.0),
+                    palette.accentDeep.withValues(alpha: 0.35),
+                    palette.accentDeep.withValues(alpha: 0.0),
                   ],
                 ),
               ),
@@ -94,7 +95,7 @@ class LinkText extends StatelessWidget {
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
           fontSize: 14,
           fontWeight: FontWeight.w700,
-          color: AppColors.lavender,
+          color: AppPalette.of(context).accent,
         ),
       ),
     );
@@ -119,7 +120,7 @@ class PasswordToggle extends StatelessWidget {
       icon: Icon(
         visible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
         size: 20,
-        color: AppColors.lightMoon.withValues(alpha: 0.5),
+        color: AppPalette.of(context).onSurfaceMuted,
       ),
     );
   }

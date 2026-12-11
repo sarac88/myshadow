@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// Barra de progreso fina y redondeada.
 class ProgressBar extends StatelessWidget {
@@ -25,7 +25,7 @@ class ProgressBar extends StatelessWidget {
       child: LinearProgressIndicator(
         value: value,
         minHeight: height,
-        backgroundColor: AppColors.lightMoon.withValues(alpha: 0.12),
+        backgroundColor: AppPalette.of(context).track,
         // El color se pide como animación; esta nunca se mueve.
         valueColor: AlwaysStoppedAnimation<Color>(color),
       ),

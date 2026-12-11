@@ -3,7 +3,7 @@ import 'package:my_shadow/screens/signup_screen.dart';
 import 'package:my_shadow/utils/validators.dart';
 import 'package:my_shadow/widgets/auth_layout.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/buttons.dart';
 import '../widgets/labeled_field.dart';
@@ -124,10 +124,12 @@ class _OrSeparator extends StatelessWidget {
 
 	@override
 	Widget build(BuildContext context) {
+		final palette = AppPalette.of(context);
+
 		final line = Expanded(
 		child: Container(
 			height: 1,
-			color: AppColors.lightMoon.withValues(alpha: 0.12),
+			color: palette.border,
 		),
 		);
 
@@ -140,7 +142,7 @@ class _OrSeparator extends StatelessWidget {
 				'o continúa con',
 				style: Theme.of(context).textTheme.bodyMedium?.copyWith(
 				fontSize: 12.5,
-				color: AppColors.lightMoon.withValues(alpha: 0.45),
+				color: palette.onSurfaceMuted,
 				),
 			),
 			),

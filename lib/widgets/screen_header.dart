@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_shadow/widgets/theme_toggle_button.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// La cabecera que comparten Diario, Explora y Perfil.
 class ScreenHeader extends StatelessWidget {
@@ -23,6 +23,7 @@ class ScreenHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
     final accent = titleAccent;
 
     return Row(
@@ -39,9 +40,9 @@ class ScreenHeader extends StatelessWidget {
                     if (accent != null)
                       TextSpan(
                         text: accent,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontStyle: FontStyle.italic,
-                          color: AppColors.lavender,
+                          color: palette.accent,
                         ),
                       ),
                   ],

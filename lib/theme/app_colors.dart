@@ -29,4 +29,33 @@ class AppColors {
 
   	static const Color error = dataRubedo;
 
+	// --- Tema claro -------------------------------------------------
+
+	/// Fondo de pantalla: crema cálido.
+	static const Color linen = Color(0xFFF6F0E7);
+
+	/// Tarjetas, campos y chips inactivos.
+	static const Color parchment = Color(0xFFFBF7F1);
+
+	/// Bordes, separadores y rellenos suaves.
+	static const Color sand = Color(0xFFE7DCCD);
+
+	/// Relleno de chips y segmentos activos.
+	static const Color clay = Color(0xFFF2DDD1);
+
+	/// Texto principal: marrón tostado.
+	static const Color bistre = Color(0xFF2B211C);
+
+	/// Texto secundario.
+	static const Color taupe = Color(0xFF685D54);
+
+	/// Pista de las barras de progreso.
+	static const Color chalk = Color(0xFFFDFDFD);
+
+	/// El acento del tema claro.
+	static const Color terracotta = Color(0xFFB8502F);
+
+	/// Las estrellas del fondo en el tema claro.
+	static const Color blush = Color(0xFFE2A890);
+
 }

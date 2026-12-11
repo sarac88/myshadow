@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:my_shadow/screens/login_screen.dart';
 import 'package:my_shadow/widgets/wordmark.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../widgets/moon_orb.dart';
 import '../widgets/progress_bar.dart';
 
@@ -67,11 +67,14 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Scaffold(
-      backgroundColor: AppColors.night,
+      backgroundColor: palette.background,
       body: Stack(
         children: [
-          // Resplandor: el halo violeta que envuelve a la luna.
+          // Resplandor: el halo que envuelve a la luna. Violeta en el tema
+          // oscuro, chispa en el claro.
           Align(
             alignment: const Alignment(0, -0.35),
             child: Container(
@@ -81,15 +84,17 @@ class _SplashScreenState extends State<SplashScreen>
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    AppColors.violet.withValues(alpha: 0.40),
-                    AppColors.violet.withValues(alpha: 0.0),
+                    palette.accentDeep.withValues(alpha: 0.40),
+                    palette.accentDeep.withValues(alpha: 0.0),
                   ],
                 ),
               ),
             ),
           ),
 
-          Positioned.fill(child: CustomPaint(painter: _StarPainter())),
+          Positioned.fill(
+            child: CustomPaint(painter: _StarPainter(color: palette.stardust)),
+          ),
 
           Positioned.fill(
             child: SafeArea(
@@ -117,6 +122,7 @@ class _Brand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -129,7 +135,7 @@ class _Brand extends StatelessWidget {
           'Escucha lo que tu noche quiere decirte',
           style: styles.bodyMedium?.copyWith(
             fontSize: 13,
-            color: AppColors.lightMoon.withValues(alpha: 1),
+            color: palette.onSurface,
           ),
         ),
       ],
@@ -146,6 +152,7 @@ class _LoadingBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return Column(
       children: [
@@ -157,7 +164,7 @@ class _LoadingBar extends StatelessWidget {
               return ProgressBar(
                 value: progress.value,
                 height: 3,
-                color: AppColors.lightMoon,
+                color: palette.accent,
               );
             },
           ),
@@ -167,7 +174,7 @@ class _LoadingBar extends StatelessWidget {
           'Preparando tu diario…',
           style: styles.bodyMedium?.copyWith(
             fontSize: 12,
-            color: AppColors.lightMoon.withValues(alpha: 0.45),
+            color: palette.onSurfaceMuted,
           ),
         ),
       ],
@@ -177,6 +184,10 @@ class _LoadingBar extends StatelessWidget {
 
 /// El campo de estrellas del fondo.
 class _StarPainter extends CustomPainter {
+  const _StarPainter({required this.color});
+
+  final Color color;
+
   @override
   void paint(Canvas canvas, Size size) {
     // Semilla fija: las estrellas salen siempre en el mismo sitio.
@@ -191,11 +202,13 @@ class _StarPainter extends CustomPainter {
       final radius = 0.6 + random.nextDouble() * 1.2;
       final opacity = 0.15 + random.nextDouble() * 0.5;
 
-      paint.color = AppColors.lightMoon.withValues(alpha: opacity);
+      paint.color = color.withValues(alpha: opacity);
       canvas.drawCircle(center, radius, paint);
     }
   }
 
+  // Ahora sí hay algo que puede cambiar: el color al cambiar de tema.
   @override
-  bool shouldRepaint(covariant _StarPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _StarPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

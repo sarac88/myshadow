@@ -3,7 +3,7 @@ import 'package:my_shadow/widgets/section_title.dart';
 
 import '../data/explore_content.dart';
 import '../models/archetype.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../utils/layout.dart';
 import '../widgets/pill_chip.dart';
 import '../widgets/screen_header.dart';
@@ -98,7 +98,7 @@ class _QuoteCard extends StatelessWidget {
     final styles = Theme.of(context).textTheme;
 
     return CustomPaint(
-      painter: _DashedBorderPainter(),
+      painter: _DashedBorderPainter(color: AppPalette.of(context).border),
       child: Padding(
         padding: const EdgeInsets.all(25),
         child: Column(
@@ -125,10 +125,14 @@ class _QuoteCard extends StatelessWidget {
 
 /// Dibuja un rectángulo redondeado con el borde a trazos.
 class _DashedBorderPainter extends CustomPainter {
+  const _DashedBorderPainter({required this.color});
+
+  final Color color;
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.lightMoon.withValues(alpha: 0.28)
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
 
@@ -148,7 +152,8 @@ class _DashedBorderPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _DashedBorderPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 /// La tarjeta grande del arquetipo de la semana.
@@ -160,11 +165,12 @@ class _WeeklyArchetypeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: Container(
-        color: AppColors.surface,
+        color: palette.surface,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -178,7 +184,7 @@ class _WeeklyArchetypeCard extends StatelessWidget {
                     'ARQUETIPO DE LA SEMANA',
                     style: styles.labelLarge?.copyWith(
                       fontSize: 11,
-                      color: AppColors.lavender,
+                      color: palette.accent,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -212,7 +218,7 @@ class _ArchetypeImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final imagePath = path;
 
-    if (imagePath == null) return _placeholder();
+    if (imagePath == null) return _placeholder(context);
 
     return Image.asset(
       imagePath,
@@ -220,26 +226,28 @@ class _ArchetypeImage extends StatelessWidget {
       width: double.infinity,
       fit: BoxFit.cover,
       // Si falta el archivo, no reventamos: enseñamos el degradado.
-      errorBuilder: (_, _, _) => _placeholder(),
+      errorBuilder: (_, _, _) => _placeholder(context),
     );
   }
 
-  Widget _placeholder() {
+  Widget _placeholder(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Container(
       height: height,
       width: double.infinity,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.indigo, AppColors.violet],
+          colors: [palette.backgroundTop, palette.accentDeep],
         ),
       ),
-      child: const Icon(
+      child: Icon(
         Icons.image_outlined,
         size: 28,
-        color: AppColors.lightMoon,
+        color: palette.onSurfaceMuted,
       ),
     );
   }
@@ -319,7 +327,7 @@ class _JourneySection extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 2),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: AppPalette.of(context).surface,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Column(
@@ -343,6 +351,7 @@ class _StageRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
@@ -355,13 +364,14 @@ class _StageRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.violet.withValues(alpha: 0.25),
+              color: palette.badge,
+              border: Border.all(color: palette.cardBorder),
             ),
             child: Text(
               stage.numeral,
               style: styles.headlineMedium?.copyWith(
                 fontSize: 14,
-                color: AppColors.lavender,
+                color: palette.onBadge,
               ),
             ),
           ),

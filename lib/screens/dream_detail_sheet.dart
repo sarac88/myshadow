@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/dream.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../utils/dates.dart';
 import '../widgets/buttons.dart';
 
@@ -40,9 +40,9 @@ class _DreamDetailSheetState extends State<DreamDetailSheet> {
 
     return Container(
       height: MediaQuery.sizeOf(context).height * 0.93,
-      decoration: const BoxDecoration(
-        color: AppColors.night,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: AppPalette.of(context).background,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         children: [
@@ -100,19 +100,21 @@ class _DreamStoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     final bodyStyle = styles.bodyMedium?.copyWith(
       fontSize: 15,
       height: 1.6,
-      color: AppColors.lightMoon.withValues(alpha: 0.9),
+      color: palette.onSurface,
     );
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(21),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: palette.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,7 +132,7 @@ class _DreamStoryCard extends StatelessWidget {
                 child: Icon(
                   Icons.edit_outlined,
                   size: 18,
-                  color: AppColors.lightMoon.withValues(alpha: 0.7),
+                  color: palette.onSurfaceMuted,
                 ),
               ),
             ],
@@ -185,6 +187,8 @@ class _ExpandButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -196,15 +200,15 @@ class _ExpandButton extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.violet.withValues(alpha: 0.3),
+              color: palette.border,
             ),
-            child: const Icon(Icons.add, size: 20, color: AppColors.lightMoon),
+            child: Icon(Icons.add, size: 20, color: palette.onSurface),
           ),
           const SizedBox(width: 12),
           Text(
             'Ver sueño completo',
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(fontSize: 14, color: AppColors.lightMoon),
+                ?.copyWith(fontSize: 14, color: palette.accent),
           ),
         ],
       ),
@@ -221,23 +225,25 @@ class _InterpretationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.violet.withValues(alpha: 0.22),
+        color: palette.badge,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: palette.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.auto_awesome,
                 size: 20,
-                color: AppColors.lavender,
+                color: palette.accent,
               ),
               const SizedBox(width: 10),
               Text('Una mirada a tu sueño', style: styles.titleMedium),
@@ -249,7 +255,7 @@ class _InterpretationCard extends StatelessWidget {
             style: styles.bodyMedium?.copyWith(
               fontSize: 15,
               height: 1.55,
-              color: AppColors.lightMoon.withValues(alpha: 0.92),
+              color: palette.onSurface,
             ),
           ),
           const SizedBox(height: 20),
@@ -257,7 +263,7 @@ class _InterpretationCard extends StatelessWidget {
             'Generado por IA · Una lectura, no una certeza.',
             style: styles.bodyMedium?.copyWith(
               fontSize: 11.5,
-              color: AppColors.lightMoon.withValues(alpha: 0.5),
+              color: palette.onSurfaceMuted,
             ),
           ),
         ],
@@ -279,7 +285,7 @@ class _NotAnalyzedCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.lightMoon.withValues(alpha: 0.18)),
+        border: Border.all(color: AppPalette.of(context).border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,6 +308,8 @@ class _CloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return GestureDetector(
       // pop() cierra la hoja: es una ruta más del Navigator.
       onTap: () => Navigator.of(context).pop(),
@@ -311,14 +319,12 @@ class _CloseButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(
-            color: AppColors.lightMoon.withValues(alpha: 0.22),
-          ),
+          border: Border.all(color: palette.border),
         ),
         child: Icon(
           Icons.close_rounded,
           size: 20,
-          color: AppColors.lightMoon.withValues(alpha: 0.8),
+          color: palette.onSurfaceMuted,
         ),
       ),
     );

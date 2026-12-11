@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// Un campo de formulario con su etiqueta encima.
 class LabeledField extends StatelessWidget {
@@ -33,6 +33,7 @@ class LabeledField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,7 +42,7 @@ class LabeledField extends StatelessWidget {
           label,
           style: styles.bodyMedium?.copyWith(
             fontSize: 13,
-            color: AppColors.lightMoon.withValues(alpha: 0.75),
+            color: palette.onSurfaceMuted,
           ),
         ),
         const SizedBox(height: 8),
@@ -51,8 +52,8 @@ class LabeledField extends StatelessWidget {
           obscureText: obscureText,
           keyboardType: keyboardType,
           textInputAction: textInputAction,
-          cursorColor: AppColors.lavender,
-          style: styles.bodyMedium?.copyWith(color: AppColors.lightMoon),
+          cursorColor: palette.accent,
+          style: styles.bodyMedium?.copyWith(color: palette.onSurface),
           decoration: InputDecoration(hintText: hint, suffixIcon: suffix),
         ),
       ],

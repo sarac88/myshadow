@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
-/// Botón principal: píldora crema con resplandor.
+/// Botón principal: píldora llena, con resplandor cuando está activo.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -20,7 +20,8 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 	final iconData = icon;
-	
+	final palette = AppPalette.of(context);
+
     return Opacity(
       opacity: enabled ? 1.0 : 0.45,
       child: GestureDetector(
@@ -30,13 +31,13 @@ class PrimaryButton extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
-            gradient: const LinearGradient(
-              colors: [AppColors.lightMoon, AppColors.spark],
+            gradient: LinearGradient(
+              colors: [palette.buttonStart, palette.buttonEnd],
             ),
             boxShadow: enabled
                 ? [
                     BoxShadow(
-                      color: AppColors.lightMoon.withValues(alpha: 0.28),
+                      color: palette.buttonEnd.withValues(alpha: 0.28),
                       blurRadius: 26,
                       spreadRadius: 1,
                     ),
@@ -47,13 +48,13 @@ class PrimaryButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (iconData != null) ...[
-                Icon(iconData, size: 18, color: AppColors.night),
+                Icon(iconData, size: 18, color: palette.onButton),
                 const SizedBox(width: 8),
               ],
               Text(
                 label,
                 style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(color: AppColors.night),
+                    ?.copyWith(color: palette.onButton),
               ),
             ],
           ),
@@ -81,6 +82,7 @@ class SecondaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 	final iconData = icon;
+	final palette = AppPalette.of(context);
 
     return Opacity(
       opacity: enabled ? 1.0 : 0.45,
@@ -91,21 +93,19 @@ class SecondaryButton extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-              color: AppColors.lightMoon.withValues(alpha: 0.25),
-            ),
+            border: Border.all(color: palette.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (iconData != null) ...[
-                Icon(iconData, size: 18, color: AppColors.lightMoon),
+                Icon(iconData, size: 18, color: palette.onSurface),
                 const SizedBox(width: 8),
               ],
               Text(
                 label,
                 style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(color: AppColors.lightMoon),
+                    ?.copyWith(color: palette.onSurface),
               ),
             ],
           ),

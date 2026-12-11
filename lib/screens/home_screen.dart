@@ -3,7 +3,7 @@ import 'package:my_shadow/widgets/wordmark.dart';
 
 import '../data/mock_dreams.dart';
 import '../models/dream.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../utils/dates.dart';
 import '../utils/layout.dart';
 import '../widgets/buttons.dart';
@@ -91,17 +91,18 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     // ¿Está escribiendo? Lo sabemos por el foco, no por el teclado.
     final isWriting = focusNode.hasFocus;
+	final palette = AppPalette.of(context);
 
     return GestureDetector(
       // Al tocar fuera del campo, se cierra el teclado.
       onTap: () => FocusScope.of(context).unfocus(),
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.indigo, AppColors.night],
-            stops: [0.0, 0.55],
+            colors: [palette.backgroundTop, palette.background],
+            stops: const [0.0, 0.55],
           ),
         ),
         child: SafeArea(
@@ -143,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontSize: 12,
-                    color: AppColors.lightMoon.withValues(alpha: 0.45),
+                    color: palette.onSurfaceMuted,
                   ),
                 ),
 
@@ -166,6 +167,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = Theme.of(context).textTheme.labelLarge;
+    final palette = AppPalette.of(context);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -173,9 +175,7 @@ class _Header extends StatelessWidget {
         const Wordmark(),
         Text(
           formatShortDate(DateTime.now()),
-          style: label?.copyWith(
-            color: AppColors.lightMoon.withValues(alpha: 0.55),
-          ),
+          style: label?.copyWith(color: palette.onSurfaceMuted),
         ),
       ],
     );
@@ -199,6 +199,7 @@ class _Greeting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return Column(
       children: [
@@ -213,7 +214,7 @@ class _Greeting extends StatelessWidget {
           'anoche?',
           style: text.displayLarge?.copyWith(
             fontStyle: FontStyle.italic,
-            color: AppColors.lavender,
+            color: palette.accent,
           ),
         ),
       ],
@@ -238,24 +239,26 @@ class _DreamField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     final dreamStyle = text.bodyMedium?.copyWith(
       fontSize: 17,
       height: 1.5,
-      color: AppColors.lightMoon,
+      color: palette.onSurface,
     );
 
     final hintStyle = text.bodyMedium?.copyWith(
       fontSize: 12,
-      color: AppColors.lightMoon.withValues(alpha: 0.45),
+      color: palette.onSurfaceMuted,
     );
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 18, 16, 16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: palette.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,14 +272,14 @@ class _DreamField extends StatelessWidget {
               maxLines: null,
               keyboardType: TextInputType.multiline,
               textAlignVertical: TextAlignVertical.top,
-              cursorColor: AppColors.lavender,
+              cursorColor: palette.accent,
               style: dreamStyle,
               decoration: InputDecoration(
                 border: InputBorder.none,
                 isCollapsed: true,
                 hintText: 'Cuéntalo tal como lo recuerdas,\naunque no tenga sentido...',
                 hintStyle: dreamStyle?.copyWith(
-                  color: AppColors.lightMoon.withValues(alpha: 0.35),
+                  color: palette.onSurfaceMuted,
                 ),
               ),
             ),
@@ -315,6 +318,8 @@ class _MicButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Container(
@@ -323,12 +328,13 @@ class _MicButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: AppColors.violet.withValues(alpha: 0.33),
+          color: palette.softFill,
+          border: Border.all(color: palette.border),
         ),
-        child: const Icon(
+        child: Icon(
           Icons.mic_none_rounded,
           size: 22,
-          color: AppColors.lightMoon,
+          color: palette.accent,
         ),
       ),
     );

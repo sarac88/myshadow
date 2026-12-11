@@ -6,7 +6,7 @@ import '../screens/explore_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/journal_screen.dart';
 import '../screens/profile_screen.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// El armazón de la app: contiene las 4 pantallas y la barra inferior,
 /// y recuerda cuál está activa.
@@ -71,13 +71,16 @@ class _NavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return SafeArea(
       child: Container(
         height: 64,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         decoration: BoxDecoration(
-          color: AppColors.indigo,
+          color: palette.navSurface,
           borderRadius: BorderRadius.circular(32),
+          border: Border.all(color: palette.navBorder),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -129,6 +132,8 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return GestureDetector(
       onTap: onTap,
       // Hace que también responda al tocar los huecos transparentes.
@@ -141,9 +146,7 @@ class _NavItem extends StatelessWidget {
           vertical: 10,
         ),
         decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.violet.withValues(alpha: 0.32)
-              : Colors.transparent,
+          color: isSelected ? palette.softFill : Colors.transparent,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Row(
@@ -153,8 +156,8 @@ class _NavItem extends StatelessWidget {
               icon,
               size: 22,
               color: isSelected
-                  ? AppColors.lavender
-                  : AppColors.lightMoon.withValues(alpha: 0.90),
+                  ? palette.accent
+                  : palette.onSurface.withValues(alpha: 0.90),
             ),
 
             // Dart permite meter un "if" dentro de una lista.
@@ -163,7 +166,7 @@ class _NavItem extends StatelessWidget {
               Text(
                 label,
                 style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontSize: 15, color: AppColors.lavender),
+                    ?.copyWith(fontSize: 15, color: palette.accent),
               ),
             ],
           ],

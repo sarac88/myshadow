@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_shadow/widgets/pill_chip.dart';
 
 import '../models/dream.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../utils/dates.dart';
 import '../widgets/dream_card.dart';
 import '../widgets/screen_header.dart';
@@ -139,23 +139,19 @@ class _SearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return TextField(
       controller: controller,
       onChanged: (_) => onChanged(),
-      cursorColor: AppColors.lavender,
-      style: text.bodyMedium?.copyWith(color: AppColors.lightMoon),
+      cursorColor: palette.accent,
+      style: text.bodyMedium?.copyWith(color: palette.onSurface),
       decoration: InputDecoration(
         hintText: 'Buscar en tus sueños',
-        hintStyle: text.bodyMedium?.copyWith(
-          color: AppColors.lightMoon.withValues(alpha: 0.4),
-        ),
-        prefixIcon: Icon(
-          Icons.search_rounded,
-          color: AppColors.lightMoon.withValues(alpha: 0.5),
-        ),
+        hintStyle: text.bodyMedium?.copyWith(color: palette.onSurfaceMuted),
+        prefixIcon: Icon(Icons.search_rounded, color: palette.onSurfaceMuted),
         filled: true,
-        fillColor: AppColors.surface,
+        fillColor: palette.surface,
         contentPadding: const EdgeInsets.symmetric(vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
@@ -210,6 +206,7 @@ class _MonthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -218,7 +215,7 @@ class _MonthHeader extends StatelessWidget {
           title,
           style: text.labelLarge?.copyWith(
             fontSize: 11,
-            color: AppColors.lavender.withValues(alpha: 0.85),
+            color: palette.accent,
           ),
         ),
         Text(

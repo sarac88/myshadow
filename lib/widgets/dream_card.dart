@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/dream.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../utils/dates.dart';
 
 class DreamCard extends StatelessWidget {
@@ -13,6 +13,7 @@ class DreamCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return GestureDetector(
       onTap: onTap,
@@ -21,7 +22,7 @@ class DreamCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.fromLTRB(18, 16, 10, 18),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: palette.surface,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -36,7 +37,7 @@ class DreamCard extends StatelessWidget {
                     style: text.labelLarge?.copyWith(
                       fontSize: 11,
                       letterSpacing: 1.6,
-                      color: AppColors.lavender.withValues(alpha: 0.85),
+                      color: palette.accent,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -55,7 +56,7 @@ class DreamCard extends StatelessWidget {
             const SizedBox(width: 8),
             Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.lightMoon.withValues(alpha: 0.4),
+              color: palette.onSurfaceMuted,
             ),
           ],
         ),

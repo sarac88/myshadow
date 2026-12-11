@@ -7,7 +7,7 @@ import 'package:my_shadow/widgets/theme_toggle_button.dart';
 import '../data/profile_content.dart';
 import '../models/dream.dart';
 import '../models/profile_stats.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../utils/layout.dart';
 import '../widgets/section_title.dart';
 
@@ -100,6 +100,7 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,7 +113,7 @@ class _ProfileHeader extends StatelessWidget {
                 'TU PERFIL ONÍRICO',
                 style: styles.labelLarge?.copyWith(
                   fontSize: 11,
-                  color: AppColors.lavender,
+                  color: palette.accent,
                 ),
               ),
               const SizedBox(height: 8),
@@ -141,13 +142,14 @@ class _StageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return GestureDetector(
       onTap: () {}, // Más adelante: pantalla de detalle de la etapa.
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: palette.surface,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Row(
@@ -158,13 +160,14 @@ class _StageCard extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.violet.withValues(alpha: 0.22),
+                color: palette.badge,
+                border: Border.all(color: palette.cardBorder),
               ),
               child: Text(
                 progress.numeral,
                 style: styles.headlineMedium?.copyWith(
                   fontSize: 22,
-                  color: AppColors.lavender,
+                  color: palette.onBadge,
                 ),
               ),
             ),
@@ -180,7 +183,7 @@ class _StageCard extends StatelessWidget {
                           'INDIVIDUACIÓN',
                           style: styles.labelLarge?.copyWith(
                             fontSize: 11,
-                            color: AppColors.lavender,
+                            color: palette.accent,
                           ),
                         ),
                       ),
@@ -198,7 +201,7 @@ class _StageCard extends StatelessWidget {
                   const SizedBox(height: 14),
                   ProgressBar(
                     value: progress.percent / 100,
-                    color: AppColors.lavender,
+                    color: palette.accent,
                   ),
                 ],
               ),
@@ -206,7 +209,7 @@ class _StageCard extends StatelessWidget {
             const SizedBox(width: 10),
             Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.lightMoon.withValues(alpha: 0.4),
+              color: palette.onSurfaceMuted,
             ),
           ],
         ),
@@ -221,12 +224,13 @@ class _LunaReadingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -244,7 +248,7 @@ class _LunaReadingCard extends StatelessWidget {
             'Basado en tus sueños recurrentes · no es un diagnóstico',
             style: styles.bodyMedium?.copyWith(
               fontSize: 11.5,
-              color: AppColors.lightMoon.withValues(alpha: 0.5),
+              color: palette.onSurfaceMuted,
             ),
           ),
         ],
@@ -262,7 +266,7 @@ class _ArchetypeScores extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 6),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppPalette.of(context).surface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -327,12 +331,13 @@ class _EmotionalClimate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
     final top = emotionSlices.first;
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -355,7 +360,7 @@ class _EmotionalClimate extends StatelessWidget {
                       'predomina',
                       style: styles.bodyMedium?.copyWith(
                         fontSize: 11.5,
-                        color: AppColors.lightMoon.withValues(alpha: 0.5),
+                        color: palette.onSurfaceMuted,
                       ),
                     ),
                   ],
@@ -446,7 +451,7 @@ class _LegendRow extends StatelessWidget {
 				slice.name,
 				style: styles.bodyMedium?.copyWith(
 				fontSize: 14,
-				color: AppColors.lightMoon,
+				color: AppPalette.of(context).onSurface,
 				),
 			),
 			),
@@ -462,21 +467,19 @@ class _RecurringSymbols extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
         children: [
           for (var i = 0; i < recurringSymbols.length; i++) ...[
             if (i > 0)
-              Divider(
-                height: 1,
-                thickness: 1,
-                color: AppColors.lightMoon.withValues(alpha: 0.08),
-              ),
+              Divider(height: 1, thickness: 1, color: palette.border),
             _SymbolRow(rank: i + 1, symbol: recurringSymbols[i]),
           ],
         ],
@@ -494,6 +497,7 @@ class _SymbolRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -505,13 +509,13 @@ class _SymbolRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.violet.withValues(alpha: 0.22),
+              color: palette.badge,
             ),
             child: Text(
               '$rank',
               style: styles.titleMedium?.copyWith(
                 fontSize: 13,
-                color: AppColors.lavender,
+                color: palette.onBadge,
               ),
             ),
           ),
@@ -537,7 +541,7 @@ class _SymbolRow extends StatelessWidget {
             '×${symbol.count}',
             style: styles.bodyMedium?.copyWith(
               fontSize: 14,
-              color: AppColors.lightMoon.withValues(alpha: 0.7),
+              color: palette.onSurfaceMuted,
             ),
           ),
         ],
@@ -580,20 +584,23 @@ class _FunctionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
     final isDominant = item.isDominant;
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: isDominant
-            ? Border.all(color: AppColors.spark.withValues(alpha: 0.7))
-            : null,
+        border: Border.all(
+          color: isDominant
+              ? palette.highlight.withValues(alpha: 0.7)
+              : palette.cardBorder,
+        ),
         boxShadow: isDominant
             ? [
                 BoxShadow(
-                  color: AppColors.spark.withValues(alpha: 0.16),
+                  color: palette.highlight.withValues(alpha: 0.16),
                   blurRadius: 26,
                   spreadRadius: 1,
                 ),
@@ -612,7 +619,7 @@ class _FunctionCard extends StatelessWidget {
                   item.name,
                   style: styles.titleMedium?.copyWith(
                     fontSize: 15,
-                    color: isDominant ? AppColors.spark : AppColors.lightMoon,
+                    color: isDominant ? palette.highlight : palette.onSurface,
                   ),
                 ),
               ),

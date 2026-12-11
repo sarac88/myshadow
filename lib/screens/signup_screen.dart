@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../utils/validators.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/auth_layout.dart';
@@ -121,6 +121,8 @@ class _TermsCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return GestureDetector(
       onTap: () => onChanged(!value),
       behavior: HitTestBehavior.opaque,
@@ -134,12 +136,9 @@ class _TermsCheckbox extends StatelessWidget {
               value: value,
               // Checkbox admite un tercer estado, así que da bool?.
               onChanged: (checked) => onChanged(checked ?? false),
-              activeColor: AppColors.lavender,
-              checkColor: AppColors.night,
-              side: BorderSide(
-                color: AppColors.lightMoon.withValues(alpha: 0.35),
-                width: 1.5,
-              ),
+              activeColor: palette.accentSoft,
+              checkColor: palette.onAccentSoft,
+              side: BorderSide(color: palette.border, width: 1.5),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(6),
               ),
