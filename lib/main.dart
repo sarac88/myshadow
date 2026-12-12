@@ -1,29 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:my_shadow/services/preferences.dart';
 
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_scope.dart';
 
-void main() {
-  runApp(const MyShadowApp());
+Future<void> main() async {
+	WidgetsFlutterBinding.ensureInitialized();
+
+	await Preferences.instance.init();
+
+	runApp(MyShadowApp(initialMode: Preferences.instance.themeMode));
 }
 
 class MyShadowApp extends StatefulWidget {
-  const MyShadowApp({super.key});
+	const MyShadowApp({super.key, required this.initialMode});
 
-  @override
-  State<MyShadowApp> createState() => _MyShadowAppState();
+	/// El tema que había guardado al arrancar.
+	final ThemeMode initialMode;
+
+	@override
+	State<MyShadowApp> createState() => _MyShadowAppState();
 }
 
 class _MyShadowAppState extends State<MyShadowApp> {
-  // Paso 11c: esto se leerá de shared_preferences al arrancar.
-  ThemeMode _mode = ThemeMode.dark;
+
+  late ThemeMode _mode = widget.initialMode;
+
+  void _setMode(ThemeMode mode) {
+    setState(() => _mode = mode);
+    Preferences.instance.themeMode = mode;  // la caché se actualiza al momento
+  }
 
   @override
   Widget build(BuildContext context) {
     return ThemeScope(
       mode: _mode,
-      onModeChanged: (mode) => setState(() => _mode = mode),
+      onModeChanged: _setMode,
       child: MaterialApp(
         title: 'MyShadow',
         debugShowCheckedModeBanner: false,
