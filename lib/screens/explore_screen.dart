@@ -3,13 +3,19 @@ import 'package:my_shadow/widgets/section_title.dart';
 
 import '../data/explore_content.dart';
 import '../models/archetype.dart';
+import '../models/dream.dart';
 import '../theme/app_palette.dart';
 import '../utils/layout.dart';
 import '../widgets/pill_chip.dart';
 import '../widgets/screen_header.dart';
+import 'archetype_detail_sheet.dart';
 
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key});
+  const ExploreScreen({super.key, required this.dreams});
+
+  /// La misma lista que ve el Diario. El detalle del arquetipo la
+  /// necesita para enseñar en qué noches aparece.
+  final List<Dream> dreams;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -27,6 +33,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final weekly = mockArchetypes.first;
+
     return SafeArea(
       bottom: false,
       child: ListView(
@@ -49,7 +57,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 26),
-            child: _WeeklyArchetypeCard(archetype: mockArchetypes.first),
+            child: _WeeklyArchetypeCard(
+              archetype: weekly,
+              onTap: weekly.hasDetail
+                  ? () => showArchetypeDetail(context, weekly, widget.dreams)
+                  : null,
+            ),
           ),
           const SizedBox(height: 24),
 
@@ -158,49 +171,56 @@ class _DashedBorderPainter extends CustomPainter {
 
 /// La tarjeta grande del arquetipo de la semana.
 class _WeeklyArchetypeCard extends StatelessWidget {
-  const _WeeklyArchetypeCard({required this.archetype});
+  const _WeeklyArchetypeCard({required this.archetype, this.onTap});
 
   final Archetype archetype;
+
+  /// Null mientras el arquetipo no tenga detalle que enseñar: así la
+  /// tarjeta no se deja tocar para no abrir una hoja vacía.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
     final palette = AppPalette.of(context);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: Container(
-        color: palette.surface,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _ArchetypeImage(path: archetype.bannerPath, height: 150),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'ARQUETIPO DE LA SEMANA',
-                    style: styles.labelLarge?.copyWith(
-                      fontSize: 11,
-                      color: palette.accent,
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Container(
+          color: palette.surface,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _ArchetypeImage(path: archetype.bannerPath, height: 150),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'ARQUETIPO DE LA SEMANA',
+                      style: styles.labelLarge?.copyWith(
+                        fontSize: 11,
+                        color: palette.accent,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(archetype.name, style: styles.headlineMedium),
-                  const SizedBox(height: 10),
-                  Text(
-                    archetype.description,
-                    style: styles.bodyMedium?.copyWith(
-                      fontSize: 14,
-                      height: 1.5,
+                    const SizedBox(height: 10),
+                    Text(archetype.name, style: styles.headlineMedium),
+                    const SizedBox(height: 10),
+                    Text(
+                      archetype.description,
+                      style: styles.bodyMedium?.copyWith(
+                        fontSize: 14,
+                        height: 1.5,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

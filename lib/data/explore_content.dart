@@ -14,6 +14,17 @@ const List<Archetype> mockArchetypes = [
 		description: 'Lo que no aceptas de ti de día suele visitarte de noche.',
 		imagePath: 'assets/images/arquetipo_sombra.jpg',
 		bannerPath: 'assets/images/arquetipo_sombra_ancho.jpg',
+		whatItIs:
+			'La Sombra reúne lo que no reconocemos como propio: rasgos, deseos '
+			'o emociones que apartamos porque no encajan con la imagen que '
+			'tenemos de nosotros. No es mala en sí misma; guarda también '
+			'energía y talentos sin desarrollar.',
+		howItAppears:
+			'Suele presentarse como una figura del mismo sexo que quien sueña: '
+			'un perseguidor, un desconocido inquietante o alguien que nos '
+			'irrita. Sentir miedo o rechazo ante ella es una pista de que hay '
+			'algo que integrar.',
+		relatedDreamIds: ['1', '3', '5'],
 	),
 	Archetype(
 		name: 'Ánima y Ánimus',

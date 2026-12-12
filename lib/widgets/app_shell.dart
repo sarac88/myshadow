@@ -50,7 +50,7 @@ class _AppShellState extends State<AppShell> {
         onOpenJournal: () => _onTabTapped(1),
       ),
       JournalScreen(dreams: _dreams),
-      const ExploreScreen(),
+      ExploreScreen(dreams: _dreams),
       ProfileScreen(dreams: _dreams),
     ];
 

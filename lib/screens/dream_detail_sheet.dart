@@ -4,6 +4,7 @@ import '../models/dream.dart';
 import '../theme/app_palette.dart';
 import '../utils/dates.dart';
 import '../widgets/buttons.dart';
+import '../widgets/sheet_close_button.dart';
 
 /// Abre el detalle de un sueño como hoja modal.
 /// Se llama desde cualquier sitio: showDreamDetail(context, sueño).
@@ -77,7 +78,7 @@ class _DreamDetailSheetState extends State<DreamDetailSheet> {
             ),
           ),
           const SizedBox(height: 14),
-          const _CloseButton(),
+          const SheetCloseButton(),
           const SizedBox(height: 22),
         ],
       ),
@@ -303,30 +304,3 @@ class _NotAnalyzedCard extends StatelessWidget {
   }
 }
 
-class _CloseButton extends StatelessWidget {
-  const _CloseButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-
-    return GestureDetector(
-      // pop() cierra la hoja: es una ruta más del Navigator.
-      onTap: () => Navigator.of(context).pop(),
-      child: Container(
-        width: 52,
-        height: 52,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: palette.border),
-        ),
-        child: Icon(
-          Icons.close_rounded,
-          size: 20,
-          color: palette.onSurfaceMuted,
-        ),
-      ),
-    );
-  }
-}
