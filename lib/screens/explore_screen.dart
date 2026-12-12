@@ -30,7 +30,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: EdgeInsets.only(bottom: navBarSpace(context) + 18),
+        padding: EdgeInsets.only(bottom: navBarSpace(context)),
         children: [
           const Padding(
             padding: EdgeInsets.fromLTRB(26, 8, 26, 0),

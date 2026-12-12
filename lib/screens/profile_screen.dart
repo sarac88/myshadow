@@ -22,7 +22,7 @@ class ProfileScreen extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: EdgeInsets.only(bottom: navBarSpace(context) + 16),
+        padding: EdgeInsets.only(bottom: navBarSpace(context)),
         children: [
 			Padding(
 				padding: const EdgeInsets.fromLTRB(

@@ -3,31 +3,36 @@ import 'package:flutter/material.dart';
 import '../theme/app_palette.dart';
 import '../theme/theme_scope.dart';
 
-/// El botón redondo que cambia entre tema claro y oscuro.
+/// El botón que cambia entre el tema claro y el oscuro.
+/// Luna de noche, sol de día.
 class ThemeToggleButton extends StatelessWidget {
   const ThemeToggleButton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = ThemeScope.of(context);
+    final scope = ThemeScope.of(context);
     final palette = AppPalette.of(context);
 
-    return GestureDetector(
-      onTap: theme.toggle,
-      child: Container(
-        width: 50,
-        height: 50,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: palette.accentDeep.withValues(alpha: 0.28),
-        ),
+    return IconButton(
+      onPressed: scope.toggle,
+      icon: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 300),
         child: Icon(
-          theme.isDark ? Icons.nightlight_sharp : Icons.wb_sunny_rounded,
+          scope.isDark ? Icons.dark_mode : Icons.light_mode,
+          // Sin la clave vería dos Icon y no animaría el cambio.
+          key: ValueKey(scope.isDark),
           size: 22,
-          color: palette.onSurface,
+          color: palette.onSurfaceMuted,
         ),
       ),
+      // El tooltip hace de etiqueta para los lectores de pantalla.
+      tooltip: scope.isDark
+          ? 'Cambiar al tema claro'
+          : 'Cambiar al tema oscuro',
+      // Por defecto un IconButton ocupa 48 y estiraría las cabeceras.
+      // 44 es el mínimo que se puede tocar con el dedo sin fallar.
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 44, height: 44),
     );
   }
 }

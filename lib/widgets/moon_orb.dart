@@ -14,12 +14,23 @@ class MoonOrb extends StatelessWidget {
     // Aquí no cambia un color sino el archivo entero, así que no
     // preguntamos a la paleta: basta con saber en qué modo estamos.
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final asset = isDark
+        ? 'assets/images/moon.png'
+        : 'assets/images/moon-light.png';
 
-    return Image.asset(
-      isDark ? 'assets/images/moon.png' : 'assets/images/moon-light.png',
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
+    // Al cambiar de tema, los colores de la app se funden poco a poco.
+    // Sin esto la luna daría un salto seco en mitad de esa transición.
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      child: Image.asset(
+        asset,
+        // La clave es lo que le dice al AnimatedSwitcher que el hijo es
+        // otro: sin ella vería dos Image.asset y no haría nada.
+        key: ValueKey(asset),
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+      ),
     );
   }
 }

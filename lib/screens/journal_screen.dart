@@ -4,6 +4,7 @@ import 'package:my_shadow/widgets/pill_chip.dart';
 import '../models/dream.dart';
 import '../theme/app_palette.dart';
 import '../utils/dates.dart';
+import '../utils/layout.dart';
 import '../widgets/dream_card.dart';
 import '../widgets/screen_header.dart';
 import 'dream_detail_sheet.dart';
@@ -105,7 +106,7 @@ class _JournalScreenState extends State<JournalScreen> {
                   ? const _EmptyState()
                   : ListView(
                       // Hueco para que la barra flotante no tape el último sueño.
-                      padding: const EdgeInsets.only(bottom: 96),
+                      padding: EdgeInsets.only(bottom: navBarSpace(context)),
                       children: [
                         for (final entry in groups.entries) ...[
                           _MonthHeader(

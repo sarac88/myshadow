@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../data/mock_dreams.dart';
@@ -7,6 +9,7 @@ import '../screens/home_screen.dart';
 import '../screens/journal_screen.dart';
 import '../screens/profile_screen.dart';
 import '../theme/app_palette.dart';
+import '../utils/layout.dart';
 
 /// El armazón de la app: contiene las 4 pantallas y la barra inferior,
 /// y recuerda cuál está activa.
@@ -73,44 +76,63 @@ class _NavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
 
+    Widget bar = ColoredBox(
+      color: palette.navSurface,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _NavItem(
+            icon: Icons.home_outlined,
+            label: 'Inicio',
+            isSelected: currentIndex == 0,
+            onTap: () => onTap(0),
+          ),
+          _NavItem(
+            icon: Icons.menu_book_outlined,
+            label: 'Diario',
+            isSelected: currentIndex == 1,
+            onTap: () => onTap(1),
+          ),
+          _NavItem(
+            icon: Icons.explore_outlined,
+            label: 'Explora',
+            isSelected: currentIndex == 2,
+            onTap: () => onTap(2),
+          ),
+          _NavItem(
+            icon: Icons.person_outline,
+            label: 'Perfil',
+            isSelected: currentIndex == 3,
+            onTap: () => onTap(3),
+          ),
+        ],
+      ),
+    );
+
+    // El desenfoque solo se ve si la barra deja pasar lo que hay detrás.
+    // Eso pasa en el tema claro (blanco al 55%); en el oscuro es indigo
+    // opaco, así que allí nos ahorramos un efecto que nadie vería.
+    if (palette.navSurface.a < 1) {
+      bar = BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: bar,
+      );
+    }
+
     return SafeArea(
       child: Container(
-        height: 64,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        height: kNavBarHeight,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, kNavBarMargin),
+        // El recorte es obligatorio: sin él, el BackdropFilter desenfocaría
+        // la pantalla entera y no solo lo que queda detrás de la barra.
+        // El borde lo pinta el Container por fuera, para que el recorte
+        // no se lo coma por los bordes.
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: palette.navSurface,
           borderRadius: BorderRadius.circular(32),
           border: Border.all(color: palette.navBorder),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _NavItem(
-              icon: Icons.home_outlined,
-              label: 'Inicio',
-              isSelected: currentIndex == 0,
-              onTap: () => onTap(0),
-            ),
-            _NavItem(
-              icon: Icons.menu_book_outlined,
-              label: 'Diario',
-              isSelected: currentIndex == 1,
-              onTap: () => onTap(1),
-            ),
-            _NavItem(
-              icon: Icons.explore_outlined,
-              label: 'Explora',
-              isSelected: currentIndex == 2,
-              onTap: () => onTap(2),
-            ),
-            _NavItem(
-              icon: Icons.person_outline,
-              label: 'Perfil',
-              isSelected: currentIndex == 3,
-              onTap: () => onTap(3),
-            ),
-          ],
-        ),
+        child: bar,
       ),
     );
   }

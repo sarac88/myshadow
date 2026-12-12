@@ -8,6 +8,7 @@ import '../utils/dates.dart';
 import '../utils/layout.dart';
 import '../widgets/buttons.dart';
 import '../widgets/moon_orb.dart';
+import '../widgets/theme_toggle_button.dart';
 import 'dream_detail_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -148,9 +149,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                
-            	// Hueco para que la barra flotante nunca tape los botones.
-                SizedBox(height: navBarSpace(context) + 8),
+                // Hueco para que la barra flotante nunca tape los botones.
+                SizedBox(height: navBarSpace(context)),
               ],
             ),
           ),
@@ -160,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// MYSHADOW a la izquierda, la fecha de hoy a la derecha.
+/// MYSHADOW a la izquierda; la fecha y el botón de la luna a la derecha.
 class _Header extends StatelessWidget {
   const _Header();
 
@@ -173,9 +173,18 @@ class _Header extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         const Wordmark(),
-        Text(
-          formatShortDate(DateTime.now()),
-          style: label?.copyWith(color: palette.onSurfaceMuted),
+
+        // La fecha y la luna viajan juntas, pegadas al borde derecho.
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              formatShortDate(DateTime.now()),
+              style: label?.copyWith(color: palette.onSurfaceMuted),
+            ),
+            const SizedBox(width: 6),
+            const ThemeToggleButton(),
+          ],
         ),
       ],
     );
@@ -252,13 +261,22 @@ class _DreamField extends StatelessWidget {
       color: palette.onSurfaceMuted,
     );
 
-    return Container(
+    // Ahora el único borde es este, así que es él quien avisa de que
+    // el campo tiene el cursor dentro.
+    final isFocused = focusNode.hasFocus;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 18, 16, 16),
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: palette.cardBorder),
+        border: Border.all(
+          color: isFocused ? palette.accent : palette.border,
+          width: isFocused ? 1.4 : 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,8 +293,16 @@ class _DreamField extends StatelessWidget {
               cursorColor: palette.accent,
               style: dreamStyle,
               decoration: InputDecoration(
+                // El tema de la app le pone borde y relleno a todos los
+                // campos. Aquí sobran los dos: el marco lo pone el
+                // contenedor de fuera. Y hay que apagarlos uno a uno,
+                // porque "border" no manda sobre los otros dos.
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
                 isCollapsed: true,
+                contentPadding: EdgeInsets.zero,
                 hintText: 'Cuéntalo tal como lo recuerdas,\naunque no tenga sentido...',
                 hintStyle: dreamStyle?.copyWith(
                   color: palette.onSurfaceMuted,
