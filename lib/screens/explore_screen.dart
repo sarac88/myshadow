@@ -174,7 +174,7 @@ class _WeeklyArchetypeCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _ArchetypeImage(path: archetype.imagePath, height: 150),
+            _ArchetypeImage(path: archetype.bannerPath, height: 150),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
               child: Column(
@@ -259,7 +259,9 @@ class _ArchetypeCarousel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 270,
+      // 195 de ilustración + 12 de hueco + nombre y lema. El nombre más
+      // largo («Ánima y Ánimus») ocupa dos líneas: ahí llega a unos 281.
+      height: 290,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 25),
@@ -280,6 +282,7 @@ class _ArchetypeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
 
     return Padding(
       padding: const EdgeInsets.only(right: 14),
@@ -289,21 +292,27 @@ class _ArchetypeCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: _ArchetypeImage(path: archetype.imagePath, height: 160),
+            // El Container hace las dos cosas: redondea y dibuja el
+            // contorno. Por eso ya no hace falta el ClipRRect.
+            Container(
+              height: 195,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: palette.cardBorder),
+              ),
+              child: _ArchetypeImage(path: archetype.imagePath, height: 195),
             ),
             const SizedBox(height: 12),
             Text(
               archetype.name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: styles.headlineMedium?.copyWith(fontSize: 20),
+              style: styles.headlineMedium?.copyWith(fontSize: 22),
             ),
-            const SizedBox(height: 2),
             Text(
               archetype.tagline,
-              style: styles.bodyMedium?.copyWith(fontSize: 12.5),
+              style: styles.bodyMedium?.copyWith(fontSize: 12),
             ),
           ],
         ),

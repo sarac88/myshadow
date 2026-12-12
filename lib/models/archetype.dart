@@ -5,6 +5,7 @@ class Archetype {
     required this.tagline,
     required this.description,
     this.imagePath,
+	this.bannerPath,
   });
 
   final String name;
@@ -17,6 +18,9 @@ class Archetype {
 
   /// Ruta de la ilustración. Null mientras no tengamos la imagen.
   final String? imagePath;
+
+  /// Versión apaisada, para la tarjeta destacada. Solo la tiene el arquetipo de la semana.
+  final String? bannerPath;
 }
 
 /// Una de las cuatro etapas del viaje de individuación.
