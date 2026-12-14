@@ -9,10 +9,19 @@ import 'pill_chip.dart';
 /// No guarda la lista: la recibe y avisa con la nueva. Quien decide
 /// qué etiquetas hay es quien nos usa.
 class TagEditor extends StatefulWidget {
-  const TagEditor({super.key, required this.tags, required this.onChanged});
+  const TagEditor({
+    super.key,
+    required this.tags,
+    required this.onChanged,
+    this.focusNode,
+  });
 
   final List<String> tags;
   final ValueChanged<List<String>> onChanged;
+
+  /// Opcional: quien nos usa puede querer enterarse de cuándo se está
+  /// escribiendo aquí. En Inicio hace falta; en la hoja de detalle no.
+  final FocusNode? focusNode;
 
   @override
   State<TagEditor> createState() => _TagEditorState();
@@ -61,6 +70,7 @@ class _TagEditorState extends State<TagEditor> {
           width: 150,
           child: TextField(
             controller: _controller,
+            focusNode: widget.focusNode,
             onSubmitted: _add,
             textInputAction: TextInputAction.done,
             maxLength: 20,

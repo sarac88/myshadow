@@ -48,11 +48,20 @@ class _HomeScreenState extends State<HomeScreen> {
   // Nos dice si el campo tiene el cursor dentro.
   final FocusNode focusNode = FocusNode();
 
+  /// El del campito de las etiquetas. Lo necesitamos aquí porque la
+  /// pantalla se reorganiza según se esté escribiendo o no, y escribir
+  /// una etiqueta cuenta igual que escribir el relato.
+  final FocusNode tagFocusNode = FocusNode();
+
+  /// ¿Se está escribiendo en algún sitio de la tarjeta?
+  bool get _isWriting => focusNode.hasFocus || tagFocusNode.hasFocus;
+
   @override
   void initState() {
     super.initState();
-    // Cuando el campo gana o pierde el foco, hay que redibujar.
+    // Cuando cualquiera de los dos gana o pierde el foco, hay que redibujar.
     focusNode.addListener(_onFocusChanged);
+    tagFocusNode.addListener(_onFocusChanged);
   }
 
   void _onFocusChanged() => setState(() {});
@@ -119,6 +128,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     focusNode.removeListener(_onFocusChanged);
     focusNode.dispose();
+    tagFocusNode.removeListener(_onFocusChanged);
+    tagFocusNode.dispose();
     controller.dispose();
     super.dispose();
   }
@@ -170,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     // ¿Está escribiendo? Lo sabemos por el foco, no por el teclado.
-    final isWriting = focusNode.hasFocus;
+    final isWriting = _isWriting;
 	final palette = AppPalette.of(context);
 
     return GestureDetector(
@@ -212,6 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTagsChanged: (tags) => setState(() => _tags = tags),
                     listening: _listening,
                     onMicTap: _toggleDictation,
+                    tagFocusNode: tagFocusNode,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -325,6 +337,7 @@ class _DreamField extends StatelessWidget {
     required this.onTagsChanged,
     required this.listening,
     required this.onMicTap,
+    required this.tagFocusNode,
   });
 
   final TextEditingController controller;
@@ -335,6 +348,7 @@ class _DreamField extends StatelessWidget {
   final ValueChanged<List<String>> onTagsChanged;
   final bool listening;
   final VoidCallback onMicTap;
+  final FocusNode tagFocusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -354,7 +368,9 @@ class _DreamField extends StatelessWidget {
 
     // Ahora el único borde es este, así que es él quien avisa de que
     // el campo tiene el cursor dentro.
-    final isFocused = focusNode.hasFocus;
+    // También cuando se escribe una etiqueta: las etiquetas viven dentro
+    // de esta tarjeta, así que el borde tiene que seguirlas.
+    final isFocused = focusNode.hasFocus || tagFocusNode.hasFocus;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
@@ -408,7 +424,11 @@ class _DreamField extends StatelessWidget {
           Container(height: 1, color: palette.border),
           const SizedBox(height: 12),
 
-          TagEditor(tags: tags, onChanged: onTagsChanged),
+          TagEditor(
+            tags: tags,
+            onChanged: onTagsChanged,
+            focusNode: tagFocusNode,
+          ),
           const SizedBox(height: 12),
 
           Row(

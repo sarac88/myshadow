@@ -20,19 +20,24 @@ const double kNavBarGap = 24;
 double navBarSpace(BuildContext context) {
   final media = MediaQuery.of(context);
 
+  // Con el teclado abierto, la barra NO sube con él: el Scaffold la deja
+  // en el fondo de la pantalla y el teclado la tapa entera. Reservarle
+  // sitio entonces no protege nada, solo abre un hueco vacío encima del
+  // teclado. Dejamos el aire y nada más.
+  //
+  // Y hay que preguntárselo a la ventana, no al MediaQuery de aquí: al
+  // encoger el cuerpo para el teclado, el Scaffold da el trabajo por
+  // hecho y deja sus viewInsets a cero para todo lo que hay dentro.
+  final keyboard = MediaQueryData.fromView(View.of(context)).viewInsets.bottom;
+  if (keyboard > 0) return kNavBarGap;
+
   // Con extendBody: true, el Scaffold nos cuenta en padding.bottom lo que
   // mide de verdad la barra. Es mejor que calcularlo a mano: si algún día
   // cambia su alto o su margen, esto se entera solo.
   final measured = media.padding.bottom;
 
-  // Con el teclado abierto la barra sube con él y la zona segura del
-  // móvil desaparece debajo, así que entonces no hay que reservarla.
-  final safeBottom = media.viewInsets.bottom > 0
-      ? 0.0
-      : media.viewPadding.bottom;
-
   // La cuenta a mano, por si esta función se usa fuera del armazón.
-  final byHand = kNavBarHeight + kNavBarMargin + safeBottom;
+  final byHand = kNavBarHeight + kNavBarMargin + media.viewPadding.bottom;
 
   return math.max(measured, byHand) + kNavBarGap;
 }
