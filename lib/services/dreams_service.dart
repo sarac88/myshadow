@@ -46,7 +46,15 @@ class DreamsService {
 			);
 	}
 
-	Future<void> addDream(Dream dream) => _collection.add(dream.toMap());
+	/// Guarda el sueño y devuelve el id que Firestore le ha puesto.
+	Future<String> addDream(Dream dream) async {
+		final doc = await _collection.add(dream.toMap());
+		return doc.id;
+	}
+
+	Future<void> updateTags(String id, List<String> tags) {
+		return _collection.doc(id).update({'tags': tags});
+	}
 
 	/// Mete los sueños de ejemplo en la base. Para llamarla UNA vez
 	/// mientras desarrollamos; luego se borra.

@@ -34,13 +34,14 @@ class Dream {
 
 	/// Devuelve una copia cambiando solo lo que le pases.
 	Dream copyWith({
+		String? id,
 		String? title,
 		String? body,
 		List<String>? tags,
 		String? interpretation,
 	}) {
 		return Dream(
-		id: id,
+		id: id ?? this.id,
 		title: title ?? this.title,
 		body: body ?? this.body,
 		createdAt: createdAt,

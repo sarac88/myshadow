@@ -19,8 +19,8 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenJournal,
   });
 
-  /// Avisa al armazón de que hay un sueño nuevo.
-  final ValueChanged<Dream> onDreamCreated;
+  /// Guarda un sueño nuevo y devuelve el id que le ha tocado.
+  final Future<String> Function(Dream) onDreamCreated;
 
   /// Pide al armazón que cambie a la pestaña Diario.
   final VoidCallback onOpenJournal;
@@ -74,15 +74,21 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {});
   }
 
-  void _onAnalyze() {
+  Future<void> _onAnalyze() async {
     final dream = Dream.draft(
       controller.text,
 	  tags: _tags,
       interpretation: fakeInterpretation(),
     );
-    widget.onDreamCreated(dream);
+
+    final id = await widget.onDreamCreated(dream);
+
+    // _clearField hace setState, así que el guardia va antes que él.
+    if (!mounted) return;
+
     _clearField();
-    showDreamDetail(context, dream);
+    // Con el id ya puesto, la hoja puede editarle las etiquetas.
+    showDreamDetail(context, dream.copyWith(id: id));
   }
 
   void _onSave() {

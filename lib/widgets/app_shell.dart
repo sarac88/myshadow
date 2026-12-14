@@ -35,11 +35,14 @@ class _AppShellState extends State<AppShell> {
 	}
 
 	/// Añade un sueño nuevo al principio de la lista.
-	 void _addDream(Dream dream) {
+	Future<String> _addDream(Dream dream) {
 		// Sin setState: ya nos avisará el Stream. Y Firestore lo escribe
 		// primero en el móvil, así que el sueño aparece en el Diario
 		// aunque no haya cobertura; ya se sincronizará.
-		DreamsService.instance.addDream(dream);
+		//
+		// Devolvemos el id porque quien interpreta necesita saber a qué
+		// documento se refiere para poder editarle las etiquetas.
+		return DreamsService.instance.addDream(dream);
 	}
 
 	@override

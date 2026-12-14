@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../models/dream.dart';
+import '../services/dreams_service.dart';
 import '../theme/app_palette.dart';
 import '../utils/dates.dart';
 import '../widgets/buttons.dart';
 import '../widgets/sheet_close_button.dart';
+import '../widgets/tag_editor.dart';
 
 /// Abre el detalle de un sueño como hoja modal.
 /// Se llama desde cualquier sitio: showDreamDetail(context, sueño).
@@ -60,6 +62,9 @@ class _DreamDetailSheetState extends State<DreamDetailSheet> {
                   ),
                   const SizedBox(height: 20),
 
+                  _DreamTags(dream: dream),
+                  const SizedBox(height: 20),
+
                   if (interpretation != null)
                     _InterpretationCard(text: interpretation)
                   else
@@ -82,6 +87,77 @@ class _DreamDetailSheetState extends State<DreamDetailSheet> {
           const SizedBox(height: 22),
         ],
       ),
+    );
+  }
+}
+
+/// Las etiquetas del sueño, editables. Cada cambio se guarda al vuelo:
+/// no hay botón de guardar porque no hace falta.
+class _DreamTags extends StatefulWidget {
+  const _DreamTags({required this.dream});
+
+  final Dream dream;
+
+  @override
+  State<_DreamTags> createState() => _DreamTagsState();
+}
+
+class _DreamTagsState extends State<_DreamTags> {
+  late List<String> _tags = widget.dream.tags;
+  String? _error;
+
+  Future<void> _save(List<String> tags) async {
+    // Lo pintamos antes de que el servidor conteste, y si falla lo
+    // deshacemos. Se llama actualización optimista, y es lo que hace
+    // que una app se sienta rápida aunque la red no lo sea.
+    final previous = _tags;
+
+    setState(() {
+      _tags = tags;
+      _error = null;
+    });
+
+    try {
+      await DreamsService.instance.updateTags(widget.dream.id, tags);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _tags = previous;
+        _error = 'No hemos podido guardar el cambio.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'ETIQUETAS',
+          style: styles.labelLarge?.copyWith(
+            fontSize: 11,
+            color: palette.accent,
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        TagEditor(tags: _tags, onChanged: _save),
+
+        if (_error != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            _error!,
+            style: styles.bodyMedium?.copyWith(
+              fontSize: 12.5,
+              color: Colors.redAccent,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
