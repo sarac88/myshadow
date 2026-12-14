@@ -1,6 +1,8 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:my_shadow/services/preferences.dart';
 
+import 'firebase_options.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_scope.dart';
@@ -8,7 +10,13 @@ import 'theme/theme_scope.dart';
 Future<void> main() async {
 	WidgetsFlutterBinding.ensureInitialized();
 
+	// Las dos cosas que tienen que estar listas antes del primer frame:
+	// el tema que eligió la usuaria y la conexión con Firebase.
 	await Preferences.instance.init();
+
+	await Firebase.initializeApp(
+		options: DefaultFirebaseOptions.currentPlatform,
+	);
 
 	runApp(MyShadowApp(initialMode: Preferences.instance.themeMode));
 }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "36892641055",
+    "project_id": "myshadow-1e350",
+    "storage_bucket": "myshadow-1e350.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:36892641055:android:759bdf8a5e9a352d30522a",
+        "android_client_info": {
+          "package_name": "cat.cifovirtual.my_shadow"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOQbAAMs7Rsgo_CHN-5Z7bcBz1AD9e87Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
