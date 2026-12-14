@@ -157,3 +157,42 @@ class AuthFooter extends StatelessWidget {
     );
   }
 }
+
+/// El aviso rojo de los formularios de acceso.
+class AuthError extends StatelessWidget {
+	const AuthError({super.key, required this.message});
+
+	final String message;
+
+	@override
+	Widget build(BuildContext context) {
+		final palette = AppPalette.of(context);
+
+		return Container(
+		width: double.infinity,
+		padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+		decoration: BoxDecoration(
+			borderRadius: BorderRadius.circular(14),
+			color: Colors.redAccent.withValues(alpha: 0.12),
+			border: Border.all(color: Colors.redAccent.withValues(alpha: 0.4)),
+		),
+		child: Row(
+			crossAxisAlignment: CrossAxisAlignment.start,
+			children: [
+			const Icon(Icons.error_outline_rounded,
+				size: 19, color: Colors.redAccent),
+			const SizedBox(width: 10),
+			Expanded(
+				child: Text(
+				message,
+				style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+					fontSize: 13,
+					color: palette.onSurface,
+				),
+				),
+			),
+			],
+		),
+		);
+	}
+}

@@ -10,22 +10,24 @@ class PrimaryButton extends StatelessWidget {
     required this.onTap,
     this.enabled = true,
 	this.icon,
+	this.loading = false,
   });
 
   final String label;
   final IconData? icon;
   final VoidCallback onTap;
   final bool enabled;
-
+  final bool loading;
   @override
   Widget build(BuildContext context) {
 	final iconData = icon;
 	final palette = AppPalette.of(context);
+	final isEnabled = enabled && !loading;
 
     return Opacity(
-      opacity: enabled ? 1.0 : 0.45,
+      opacity: isEnabled ? 1.0 : 0.45,
       child: GestureDetector(
-        onTap: enabled ? onTap : null,
+        onTap: isEnabled ? onTap : null,
         child: Container(
           height: 56,
           alignment: Alignment.center,
@@ -34,7 +36,7 @@ class PrimaryButton extends StatelessWidget {
             gradient: LinearGradient(
               colors: [palette.buttonStart, palette.buttonEnd],
             ),
-            boxShadow: enabled
+            boxShadow: isEnabled
                 ? [
                     BoxShadow(
                       color: palette.buttonEnd.withValues(alpha: 0.28),
@@ -44,7 +46,16 @@ class PrimaryButton extends StatelessWidget {
                   ]
                 : null,
           ),
-          child: Row(
+        	child: loading
+              ? SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: palette.onButton,
+                  ),
+                )
+              : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (iconData != null) ...[

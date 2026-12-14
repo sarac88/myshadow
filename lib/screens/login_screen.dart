@@ -1,10 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_shadow/screens/signup_screen.dart';
 import 'package:my_shadow/utils/validators.dart';
 import 'package:my_shadow/widgets/auth_layout.dart';
 
+import '../services/auth_service.dart';
 import '../theme/app_palette.dart';
-import '../widgets/app_shell.dart';
 import '../widgets/buttons.dart';
 import '../widgets/labeled_field.dart';
 
@@ -23,6 +24,8 @@ class _LoginScreenState extends State<LoginScreen> {
 	final _passwordController = TextEditingController();
 
 	bool _showPassword = false;
+	bool _loading = false;
+	String? _error;
 
 	@override
 	void dispose() {
@@ -31,16 +34,31 @@ class _LoginScreenState extends State<LoginScreen> {
 		super.dispose();
 	}
 
-	void _onLogin() {
-    	FocusScope.of(context).unfocus();
+	Future<void> _onLogin() async {
+		FocusScope.of(context).unfocus();
 
 		if (!_formKey.currentState!.validate()) return;
 
-		// Paso 12: aquí irá la llamada real al servidor.
-		Navigator.of(context).pushAndRemoveUntil(
-		MaterialPageRoute(builder: (context) => const AppShell()),
-		(route) => false,
-		);
+		setState(() {
+			_loading = true;
+			_error = null;
+		});
+
+		try {
+			await AuthService.instance.signIn(
+				email: _emailController.text,
+				password: _passwordController.text,
+			);
+			// Aquí no navegamos. En cuanto Firebase confirme la sesión,
+			// el AuthGate cambia de pantalla él solo.
+		} on FirebaseAuthException catch (error) {
+			if (!mounted) return;
+			setState(() => _error = authErrorMessage(error));
+		} finally {
+			// Si el inicio salió bien, este widget ya no existe: el portero
+			// lo ha reemplazado por el armazón. De ahí el mounted.
+			if (mounted) setState(() => _loading = false);
+		}
 	}
 
 	void _onCreateAccount() {
@@ -92,8 +110,11 @@ class _LoginScreenState extends State<LoginScreen> {
 			child: LinkText(label: '¿Olvidaste tu contraseña?', onTap: () {}),
 			),
 			const SizedBox(height: 26),
-
-			PrimaryButton(label: 'Iniciar sesión', onTap: _onLogin),
+			if (_error != null) ...[
+				AuthError(message: _error!),
+				const SizedBox(height: 18),
+			],
+			PrimaryButton(label: 'Iniciar sesión', onTap: _onLogin, loading: _loading),
 			const SizedBox(height: 24),
 
 			const _OrSeparator(),

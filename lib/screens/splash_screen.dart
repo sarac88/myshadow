@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:my_shadow/screens/login_screen.dart';
+import 'package:my_shadow/widgets/auth_gate.dart';
 import 'package:my_shadow/widgets/wordmark.dart';
 
 import '../theme/app_palette.dart';
@@ -47,7 +47,7 @@ class _SplashScreenState extends State<SplashScreen>
 		super.dispose();
 	}
 
-	void _goToLogin() {
+	void _goToGate() {
 		// Han pasado 2,6 segundos: esta pantalla puede haber desaparecido ya.
 		// Sin este guardia, usar el context daría error.
 		if (!mounted) return;
@@ -56,7 +56,7 @@ class _SplashScreenState extends State<SplashScreen>
 			PageRouteBuilder(
 				transitionDuration: const Duration(milliseconds: 600),
 				pageBuilder: (context, animation, secondaryAnimation) =>
-					const LoginScreen(),
+					const AuthGate(),
 				transitionsBuilder: (context, animation, secondaryAnimation, child) {
 				return FadeTransition(opacity: animation, child: child);
 				},
@@ -70,7 +70,7 @@ class _SplashScreenState extends State<SplashScreen>
 		await Future.wait([_controller.forward(), _loadData()]);
 
 		if (!mounted) return;
-		_goToLogin();
+		_goToGate();
 	}
 
 	Future<void> _loadData() async {
