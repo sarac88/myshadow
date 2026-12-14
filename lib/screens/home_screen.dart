@@ -8,6 +8,7 @@ import '../utils/dates.dart';
 import '../utils/layout.dart';
 import '../widgets/buttons.dart';
 import '../widgets/moon_orb.dart';
+import '../widgets/tag_editor.dart';
 import '../widgets/theme_toggle_button.dart';
 import 'dream_detail_sheet.dart';
 
@@ -31,6 +32,10 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   /// El controlador es quien guarda de verdad el texto escrito.
   final TextEditingController controller = TextEditingController();
+
+  /// Las etiquetas que se le están poniendo al sueño en marcha.
+  /// No es final: al guardar y al editar se sustituye la lista entera.
+  List<String> _tags = [];
 
   // Nos dice si el campo tiene el cursor dentro.
   final FocusNode focusNode = FocusNode();
@@ -64,6 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Deja el campo limpio después de guardar.
   void _clearField() {
     controller.clear();
+	_tags = [];
     focusNode.unfocus();
     setState(() {});
   }
@@ -71,6 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _onAnalyze() {
     final dream = Dream.draft(
       controller.text,
+	  tags: _tags,
       interpretation: fakeInterpretation(),
     );
     widget.onDreamCreated(dream);
@@ -79,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onSave() {
-    final dream = Dream.draft(controller.text);
+    final dream = Dream.draft(controller.text, tags: _tags);
     widget.onDreamCreated(dream);
     _clearField();
 
@@ -129,6 +136,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     focusNode: focusNode,
                     wordCount: wordCount,
                     onChanged: () => setState(() {}),
+                    tags: _tags,
+                    onTagsChanged: (tags) => setState(() => _tags = tags),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -238,12 +247,16 @@ class _DreamField extends StatelessWidget {
     required this.focusNode,
     required this.wordCount,
     required this.onChanged,
+    required this.tags,
+    required this.onTagsChanged,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final int wordCount;
   final VoidCallback onChanged;
+  final List<String> tags;
+  final ValueChanged<List<String>> onTagsChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -310,7 +323,16 @@ class _DreamField extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 14),
+
+          // Una línea fina para que las etiquetas no se confundan
+          // con el final del relato.
+          Container(height: 1, color: palette.border),
           const SizedBox(height: 12),
+
+          TagEditor(tags: tags, onChanged: onTagsChanged),
+          const SizedBox(height: 12),
+
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [

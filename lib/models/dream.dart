@@ -76,7 +76,11 @@ class Dream {
 
 	/// Crea un sueño nuevo a partir del texto escrito en Inicio.
 	/// El título son las primeras palabras del relato.
-	factory Dream.draft(String text, {String? interpretation}) {
+	factory Dream.draft(
+		String text, {
+		List<String> tags = const [],
+		String? interpretation,
+	}) {
 		final clean = text.trim().replaceAll(RegExp(r'\s+'), ' ');
 		final words = clean.split(' ');
 		final title = words.length <= 6 ? clean : '${words.take(6).join(' ')}…';
@@ -85,6 +89,7 @@ class Dream {
 		id: '',
 		title: title,
 		body: text.trim(),
+		tags: tags,
 		createdAt: DateTime.now(),
 		interpretation: interpretation,
 		);

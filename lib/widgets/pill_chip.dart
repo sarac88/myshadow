@@ -46,3 +46,54 @@ class PillChip extends StatelessWidget {
     );
   }
 }
+
+class RemovableChip extends StatelessWidget {
+	const RemovableChip({
+		super.key,
+		required this.label,
+		required this.onRemove,
+	});
+
+	final String label;
+	final VoidCallback onRemove;
+
+	@override
+	Widget build(BuildContext context) {
+		final styles = Theme.of(context).textTheme;
+		final palette = AppPalette.of(context);
+
+		return Container(
+		padding: const EdgeInsets.fromLTRB(14, 7, 8, 7),
+		decoration: BoxDecoration(
+			color: palette.accentSoft,
+			borderRadius: BorderRadius.circular(21),
+		),
+		child: Row(
+			mainAxisSize: MainAxisSize.min,
+			children: [
+			Text(
+				label,
+				style: styles.bodyMedium?.copyWith(
+				fontSize: 13.5,
+				color: palette.onAccentSoft,
+				),
+			),
+			const SizedBox(width: 4),
+			GestureDetector(
+				onTap: onRemove,
+				// La equis es diminuta: el padding le da área tocable.
+				behavior: HitTestBehavior.opaque,
+				child: Padding(
+				padding: const EdgeInsets.all(3),
+				child: Icon(
+					Icons.close_rounded,
+					size: 15,
+					color: palette.onAccentSoft,
+				),
+				),
+			),
+			],
+		),
+		);
+	}
+}
