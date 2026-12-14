@@ -49,6 +49,10 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Para dictar tus sueños en voz alta en lugar de escribirlos.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Para convertir en texto el sueño que estás contando.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Para el dictado por voz. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Firebase la necesita en las compilaciones de publicación: en
+         depuración Flutter la añade sola, y por eso no se echa en falta
+         hasta el día que generas el APK de verdad. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="my_shadow"
         android:name="${applicationName}"
@@ -40,6 +46,12 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Desde Android 11, una app no ve las demás a menos que las
+             declare aquí. Sin esto, el dictado no encuentra el motor de
+             reconocimiento y falla sin decir por qué. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>

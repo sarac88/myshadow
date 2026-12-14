@@ -7,6 +7,7 @@ import '../theme/app_palette.dart';
 import '../utils/dates.dart';
 import '../utils/layout.dart';
 import '../widgets/buttons.dart';
+import '../services/dictation_service.dart';
 import '../widgets/moon_orb.dart';
 import '../widgets/tag_editor.dart';
 import '../widgets/theme_toggle_button.dart';
@@ -37,6 +38,13 @@ class _HomeScreenState extends State<HomeScreen> {
   /// No es final: al guardar y al editar se sustituye la lista entera.
   List<String> _tags = [];
 
+  bool _listening = false;
+
+  /// Lo que ya había escrito antes de empezar a dictar. El motor
+  /// devuelve siempre la frase entera desde el principio, así que lo
+  /// dictado hay que pegarlo detrás de esto y no encima.
+  String _textBeforeDictation = '';
+
   // Nos dice si el campo tiene el cursor dentro.
   final FocusNode focusNode = FocusNode();
 
@@ -49,8 +57,66 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onFocusChanged() => setState(() {});
 
+  Future<void> _toggleDictation() async {
+    if (_listening) {
+      await DictationService.instance.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+
+    final ready = await DictationService.instance.prepare();
+    if (!mounted) return;
+
+    if (!ready) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'No podemos usar el micrófono. Revisa el permiso en Ajustes.',
+            ),
+          ),
+        );
+      return;
+    }
+
+    // El motor para solo cuando te callas un rato. Cuando lo haga,
+    // que se entere el botón.
+    DictationService.instance.onStopped = () {
+      if (mounted) setState(() => _listening = false);
+    };
+
+    _textBeforeDictation = controller.text;
+    focusNode.unfocus();
+    setState(() => _listening = true);
+
+    await DictationService.instance.start((words) {
+      if (!mounted) return;
+
+      final needsSpace =
+          _textBeforeDictation.isNotEmpty &&
+          !_textBeforeDictation.endsWith(' ');
+
+      controller.text =
+          '$_textBeforeDictation${needsSpace ? ' ' : ''}$words';
+
+      // Sin esto el cursor se queda al principio y lo siguiente que
+      // escribas a mano entra por delante de lo dictado.
+      controller.selection = TextSelection.collapsed(
+        offset: controller.text.length,
+      );
+
+      setState(() {});
+    });
+  }
+
   @override
   void dispose() {
+    // Si nos vamos mientras escucha, que no se quede el micro abierto
+    // ni el servicio llamando a una pantalla que ya no existe.
+    DictationService.instance.onStopped = null;
+    if (_listening) DictationService.instance.stop();
+
     focusNode.removeListener(_onFocusChanged);
     focusNode.dispose();
     controller.dispose();
@@ -144,6 +210,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     onChanged: () => setState(() {}),
                     tags: _tags,
                     onTagsChanged: (tags) => setState(() => _tags = tags),
+                    listening: _listening,
+                    onMicTap: _toggleDictation,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -255,6 +323,8 @@ class _DreamField extends StatelessWidget {
     required this.onChanged,
     required this.tags,
     required this.onTagsChanged,
+    required this.listening,
+    required this.onMicTap,
   });
 
   final TextEditingController controller;
@@ -263,6 +333,8 @@ class _DreamField extends StatelessWidget {
   final VoidCallback onChanged;
   final List<String> tags;
   final ValueChanged<List<String>> onTagsChanged;
+  final bool listening;
+  final VoidCallback onMicTap;
 
   @override
   Widget build(BuildContext context) {
@@ -352,13 +424,15 @@ class _DreamField extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '$wordCount ${wordCount == 1 ? 'palabra' : 'palabras'}',
+                      listening
+                          ? 'Escuchando… toca el micro para parar'
+                          : '$wordCount ${wordCount == 1 ? 'palabra' : 'palabras'}',
                       style: hintStyle,
                     ),
                   ],
                 ),
               ),
-              const _MicButton(),
+              _MicButton(active: listening, onTap: onMicTap),
             ],
           ),
         ],
@@ -368,27 +442,36 @@ class _DreamField extends StatelessWidget {
 }
 
 class _MicButton extends StatelessWidget {
-  const _MicButton();
+  const _MicButton({required this.active, required this.onTap});
+
+  /// ¿Está escuchando ahora mismo?
+  final bool active;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
 
     return GestureDetector(
-      onTap: () => FocusScope.of(context).unfocus(),
-      child: Container(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
         width: 46,
         height: 46,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: palette.softFill,
-          border: Border.all(color: palette.border),
+          color: active ? palette.accentSoft : palette.softFill,
+          border: Border.all(
+            color: active ? palette.accentSoft : palette.border,
+          ),
         ),
         child: Icon(
-          Icons.mic_none_rounded,
+          active ? Icons.mic_rounded : Icons.mic_none_rounded,
           size: 22,
-          color: palette.accent,
+          color: active ? palette.onAccentSoft : palette.accent,
         ),
       ),
     );
