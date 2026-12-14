@@ -31,12 +31,78 @@ class DreamDetailSheet extends StatefulWidget {
 }
 
 class _DreamDetailSheetState extends State<DreamDetailSheet> {
+  /// El sueño que estamos mirando. Empieza siendo el que nos pasaron,
+  /// pero al editarlo se queda con la versión nueva: el widget.dream
+  /// es una foto del momento en que se abrió la hoja y no se entera.
+  late Dream _dream = widget.dream;
+
   bool _expanded = false;
+  bool _editing = false;
+  bool _saving = false;
+
+  final _titleController = TextEditingController();
+  final _bodyController = TextEditingController();
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _bodyController.dispose();
+    super.dispose();
+  }
+
+  void _startEditing() {
+    _titleController.text = _dream.title;
+    _bodyController.text = _dream.body;
+
+    setState(() {
+      _editing = true;
+      // Al editar se ve el relato entero: recortado no se puede escribir.
+      _expanded = true;
+    });
+  }
+
+  Future<void> _saveEditing() async {
+    final title = _titleController.text.trim();
+    final body = _bodyController.text.trim();
+
+    if (title.isEmpty || body.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('El título y el relato no pueden quedar vacíos')),
+        );
+      return;
+    }
+
+    setState(() => _saving = true);
+
+    try {
+      await DreamsService.instance.updateStory(
+        _dream.id,
+        title: title,
+        body: body,
+      );
+      if (!mounted) return;
+
+      setState(() {
+        _dream = _dream.copyWith(title: title, body: body);
+        _editing = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('No hemos podido guardar los cambios')),
+        );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Desde el State, el widget se consulta con "widget.".
-    final dream = widget.dream;
+    final dream = _dream;
 
     // Guardarlo en una variable local permite a Dart saber que no es nulo.
     final interpretation = dream.interpretation;
@@ -55,14 +121,21 @@ class _DreamDetailSheetState extends State<DreamDetailSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _DreamStoryCard(
-                    dream: dream,
-                    expanded: _expanded,
-                    onExpand: () => setState(() => _expanded = true),
-                  ),
-                  const SizedBox(height: 20),
-
-                  _DreamTags(dream: dream),
+                  if (_editing)
+                    _DreamStoryEditor(
+                      titleController: _titleController,
+                      bodyController: _bodyController,
+                      saving: _saving,
+                      onCancel: () => setState(() => _editing = false),
+                      onSave: _saveEditing,
+                    )
+                  else
+                    _DreamStoryCard(
+                      dream: dream,
+                      expanded: _expanded,
+                      onExpand: () => setState(() => _expanded = true),
+                      onEdit: _startEditing,
+                    ),
                   const SizedBox(height: 20),
 
                   if (interpretation != null)
@@ -131,20 +204,10 @@ class _DreamTagsState extends State<_DreamTags> {
   @override
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
-    final palette = AppPalette.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'ETIQUETAS',
-          style: styles.labelLarge?.copyWith(
-            fontSize: 11,
-            color: palette.accent,
-          ),
-        ),
-        const SizedBox(height: 12),
-
         TagEditor(tags: _tags, onChanged: _save),
 
         if (_error != null) ...[
@@ -162,17 +225,115 @@ class _DreamTagsState extends State<_DreamTags> {
   }
 }
 
+/// La misma tarjeta, pero con el título y el relato editables.
+///
+/// Es un widget aparte y no un modo del otro: mezclar los dos habría
+/// llenado la tarjeta de condicionales por todas partes.
+class _DreamStoryEditor extends StatelessWidget {
+  const _DreamStoryEditor({
+    required this.titleController,
+    required this.bodyController,
+    required this.saving,
+    required this.onCancel,
+    required this.onSave,
+  });
+
+  final TextEditingController titleController;
+  final TextEditingController bodyController;
+  final bool saving;
+  final VoidCallback onCancel;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final styles = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
+
+    // El tema de la app le pone marco y relleno a todos los campos.
+    // Aquí sobran los dos: el marco lo pone la tarjeta de fuera.
+    const naked = InputDecoration(
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+      filled: false,
+      isCollapsed: true,
+      contentPadding: EdgeInsets.zero,
+    );
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(21),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(24),
+        // En color, para que se vea de un vistazo que está en edición.
+        border: Border.all(color: palette.accent, width: 1.4),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: titleController,
+            style: styles.headlineMedium,
+            cursorColor: palette.accent,
+            maxLines: null,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: naked.copyWith(hintText: 'Título'),
+          ),
+          const SizedBox(height: 14),
+
+          Container(height: 1, color: palette.border),
+          const SizedBox(height: 14),
+
+          TextField(
+            controller: bodyController,
+            style: styles.bodyMedium?.copyWith(
+              fontSize: 15,
+              height: 1.6,
+              color: palette.onSurface,
+            ),
+            cursorColor: palette.accent,
+            maxLines: null,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: naked.copyWith(hintText: 'El relato del sueño'),
+          ),
+          const SizedBox(height: 22),
+
+          Row(
+            children: [
+              Expanded(
+                child: SecondaryButton(label: 'Cancelar', onTap: onCancel),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: PrimaryButton(
+                  label: 'Guardar',
+                  onTap: onSave,
+                  loading: saving,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// La tarjeta con la fecha, el título y el relato.
 class _DreamStoryCard extends StatelessWidget {
   const _DreamStoryCard({
     required this.dream,
     required this.expanded,
     required this.onExpand,
+    required this.onEdit,
   });
 
   final Dream dream;
   final bool expanded;
   final VoidCallback onExpand;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -205,11 +366,16 @@ class _DreamStoryCard extends StatelessWidget {
                 ),
               ),
               GestureDetector(
-                onTap: () {}, // Más adelante: editar el sueño.
-                child: Icon(
-                  Icons.edit_outlined,
-                  size: 18,
-                  color: palette.onSurfaceMuted,
+                onTap: onEdit,
+                // El icono es pequeño: el padding le da área tocable.
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(
+                    Icons.edit_outlined,
+                    size: 18,
+                    color: palette.onSurfaceMuted,
+                  ),
                 ),
               ),
             ],
@@ -228,6 +394,16 @@ class _DreamStoryCard extends StatelessWidget {
             const SizedBox(height: 18),
             _ExpandButton(onTap: onExpand),
           ],
+
+          const SizedBox(height: 20),
+
+          // Una línea fina para que las etiquetas no se lean como
+          // parte del relato. border y no cardBorder: el segundo es
+          // transparente en el tema oscuro y aquí no se vería nada.
+          Container(height: 1, color: palette.border),
+          const SizedBox(height: 16),
+
+          _DreamTags(dream: dream),
         ],
       ),
     );

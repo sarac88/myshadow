@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_shadow/widgets/pill_chip.dart';
 
 import '../models/dream.dart';
+import '../services/dreams_service.dart';
 import '../theme/app_palette.dart';
 import '../utils/dates.dart';
 import '../utils/layout.dart';
@@ -69,6 +70,51 @@ class _JournalScreenState extends State<JournalScreen> {
     return groups;
   }
 
+  /// Pregunta antes de borrar. Devolver false hace que la tarjeta
+  /// vuelva a su sitio sola, sin que haya que tocar nada más.
+  Future<bool> _confirmDelete(Dream dream) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('¿Borrar este sueño?'),
+        content: Text('«${dream.title}» se irá de tu diario.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Borrar'),
+          ),
+        ],
+      ),
+    );
+
+    // null cuando se cierra tocando fuera: ante la duda, no borrar.
+    return confirmed ?? false;
+  }
+
+  void _delete(Dream dream) {
+    DreamsService.instance.deleteDream(dream.id);
+
+    // El truco del deshacer: nos quedamos con el objeto entero en esta
+    // función. Mientras el aviso siga en pantalla, el sueño sigue vivo
+    // aquí dentro aunque ya no esté en el servidor.
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('«${dream.title}» borrado'),
+          duration: const Duration(seconds: 4),
+          action: SnackBarAction(
+            label: 'Deshacer',
+            onPressed: () => DreamsService.instance.restoreDream(dream),
+          ),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final groups = _dreamsByMonth;
@@ -115,9 +161,18 @@ class _JournalScreenState extends State<JournalScreen> {
                           ),
                           const SizedBox(height: 14),
                           for (final dream in entry.value)
-                            DreamCard(
-                              dream: dream,
-                              onTap: () => showDreamDetail(context, dream),
+                            Dismissible(
+                              // Sin key, Dismissible no distingue una
+                              // tarjeta de otra y te borra la equivocada.
+                              key: ValueKey(dream.id),
+                              direction: DismissDirection.endToStart,
+                              background: const _DeleteBackground(),
+                              confirmDismiss: (_) => _confirmDelete(dream),
+                              onDismissed: (_) => _delete(dream),
+                              child: DreamCard(
+                                dream: dream,
+                                onTap: () => showDreamDetail(context, dream),
+                              ),
                             ),
                           const SizedBox(height: 10),
                         ],
@@ -224,6 +279,31 @@ class _MonthHeader extends StatelessWidget {
           style: text.bodyMedium?.copyWith(fontSize: 12),
         ),
       ],
+    );
+  }
+}
+
+/// Lo que asoma por detrás de la tarjeta al deslizarla.
+class _DeleteBackground extends StatelessWidget {
+  const _DeleteBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      // El mismo margen y el mismo radio que DreamCard, o el rojo
+      // se cuela por los bordes y entre tarjeta y tarjeta.
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(right: 24),
+      alignment: Alignment.centerRight,
+      decoration: BoxDecoration(
+        color: Colors.redAccent.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: const Icon(
+        Icons.delete_outline_rounded,
+        color: Colors.white,
+        size: 24,
+      ),
     );
   }
 }

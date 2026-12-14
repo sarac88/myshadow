@@ -56,6 +56,21 @@ class DreamsService {
 		return _collection.doc(id).update({'tags': tags});
 	}
 
+	/// Cambia el título y el relato de un sueño que ya existe.
+	Future<void> updateStory(
+		String id, {
+		required String title,
+		required String body,
+	}) {
+		return _collection.doc(id).update({'title': title, 'body': body});
+	}
+
+	Future<void> deleteDream(String id) => _collection.doc(id).delete();
+
+	Future<void> restoreDream(Dream dream) {
+		return _collection.doc(dream.id).set(dream.toMap());
+	}
+
 	/// Mete los sueños de ejemplo en la base. Para llamarla UNA vez
 	/// mientras desarrollamos; luego se borra.
 	Future<void> seedWithMockDreams() async {
