@@ -1,12 +1,14 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:my_shadow/widgets/buttons.dart';
 import 'package:my_shadow/widgets/progress_bar.dart';
 import 'package:my_shadow/widgets/theme_toggle_button.dart';
 
 import '../data/profile_content.dart';
 import '../models/dream.dart';
 import '../models/profile_stats.dart';
+import '../services/auth_service.dart';
 import '../theme/app_palette.dart';
 import '../utils/layout.dart';
 import '../widgets/section_title.dart';
@@ -31,7 +33,10 @@ class ProfileScreen extends StatelessWidget {
 				kScreenMargin,
 				0,
 				),
-				child: _ProfileHeader(name: 'Sara', dreamCount: dreams.length),
+				child: _ProfileHeader(
+					name: AuthService.instance.displayName ?? 'Soñadora',
+					dreamCount: dreams.length,
+				),
 			),
 			const SizedBox(height: 28),
 
@@ -84,7 +89,12 @@ class ProfileScreen extends StatelessWidget {
 			const Padding(
 				padding: EdgeInsets.symmetric(horizontal: kScreenMargin),
 				child: _PsychologicalFunctions(),
-          ),
+          	),
+			const SizedBox(height: 36),
+			const Padding(
+				padding: EdgeInsets.symmetric(horizontal: kScreenMargin),
+				child: _SignOutButton(),
+			),
         ],
       ),
     );
@@ -639,4 +649,44 @@ class _FunctionCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Cerrar sesión. No navega a ningún sitio: en cuanto Firebase se entera,
+/// el portero devuelve sola la pantalla de acceso.
+class _SignOutButton extends StatelessWidget {
+	const _SignOutButton();
+
+	@override
+	Widget build(BuildContext context) {
+		return SecondaryButton(
+			label: 'Cerrar sesión',
+			icon: Icons.logout_rounded,
+			onTap: () => _confirm(context),
+		);
+	}
+
+	Future<void> _confirm(BuildContext context) async {
+		final leave = await showDialog<bool>(
+			context: context,
+			builder: (context) => AlertDialog(
+				title: const Text('¿Cerrar sesión?'),
+				content: const Text(
+					'Tus sueños se quedan guardados. Podrás volver a entrar '
+					'con el mismo correo.',
+				),
+				actions: [
+					TextButton(
+						onPressed: () => Navigator.of(context).pop(false),
+						child: const Text('Cancelar'),
+					),
+					TextButton(
+						onPressed: () => Navigator.of(context).pop(true),
+						child: const Text('Cerrar sesión'),
+					),
+				],
+			),
+		);
+
+		if (leave ?? false) await AuthService.instance.signOut();
+	}
 }

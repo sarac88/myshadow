@@ -2,11 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../data/mock_dreams.dart';
 import '../models/dream.dart';
+import 'auth_service.dart';
 
-/// Mientras no haya registro de verdad (paso 13), todos los sueños
-/// cuelgan de este usuario inventado. Al llegar el 13 se sustituye
-/// esta constante por el uid real y no hay que mover ni un dato.
-const String kFakeUserId = 'usuaria-de-prueba';
 
 /// Todo lo que la app sabe hacer con los sueños guardados.
 class DreamsService {
@@ -16,12 +13,23 @@ class DreamsService {
 
 	static DreamsService get instance => _instance;
 
-	/// La carpeta de sueños de esta usuaria.
-	CollectionReference<Map<String, dynamic>> get _collection =>
-		FirebaseFirestore.instance
+
+	/// La carpeta de sueños de quien ha iniciado sesión.
+	CollectionReference<Map<String, dynamic>> get _collection {
+		final uid = AuthService.instance.uid;
+
+		// No debería pasar: a estas alturas el portero ya ha dejado entrar
+		// a alguien. Pero si pasa, mejor un error que lo diga a una
+		// colección llamada "null" llena de sueños de nadie.
+		if (uid == null) {
+			throw StateError('No hay sesión iniciada.');
+		}
+
+		return FirebaseFirestore.instance
 			.collection('users')
-			.doc(kFakeUserId)
+			.doc(uid)
 			.collection('dreams');
+	}
 
 	/// Los sueños, del más reciente al más antiguo.
 	///

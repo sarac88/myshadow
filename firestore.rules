@@ -3,17 +3,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // PROVISIONAL · Paso 12.
-    // Abierto de par en par mientras trabajamos con sueños inventados.
-    // En el paso 13 esto pasa a exigir sesión iniciada y a dejar que
-    // cada quien toque solo lo suyo:
+    // Cada quien manda sobre lo suyo y sobre nada más.
     //
-    //   match /users/{userId}/{document=**} {
-    //     allow read, write: if request.auth != null
-    //                        && request.auth.uid == userId;
-    //   }
-    match /{document=**} {
-      allow read, write: if true;
+    // request.auth lo rellena el servidor a partir del token de sesión,
+    // no la app. Por eso esto sí protege de verdad: no hay forma de
+    // mentir desde el móvil sobre quién eres.
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId;
     }
   }
 }
