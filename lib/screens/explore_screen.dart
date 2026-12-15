@@ -189,7 +189,7 @@ class _WeeklyArchetypeCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: Container(
-          color: palette.surface,
+          color: palette.cardSurface,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -12,6 +12,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.background,
     required this.backgroundTop,
     required this.surface,
+    required this.cardSurface,
     required this.border,
     required this.track,
     required this.onSurface,
@@ -36,7 +37,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
   // Fondo y superficies
   final Color background;     // el fondo de la pantalla
   final Color backgroundTop;  // el extremo superior del degradado
-  final Color surface;        // tarjetas, campos, chips inactivos
+  final Color surface;        // campos, chips inactivos, tarjetas menores
+  final Color cardSurface;    // las tarjetas de contenido de Diario,
+                              // Explora y Perfil. En oscuro es igual que
+                              // surface; en claro es blanco, para que se
+                              // despeguen del fondo crema.
   final Color border;         // bordes, separadores y rellenos suaves
   final Color track;          // la pista de las barras de progreso
 
@@ -74,6 +79,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     background: AppColors.night,
     backgroundTop: AppColors.indigo,
     surface: AppColors.surface,
+    // En oscuro no hay distinción: el contraste ya lo da el fondo negro.
+    cardSurface: AppColors.surface,
     border: AppColors.lightMoon.withValues(alpha: 0.22),
     track: AppColors.lightMoon.withValues(alpha: 0.12),
     onSurface: AppColors.lightMoon,
@@ -99,6 +106,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     background: AppColors.linen,
     backgroundTop: AppColors.linen,
     surface: AppColors.parchment,
+    cardSurface: AppColors.paper,
     border: AppColors.sand,
     track: AppColors.sand,
     onSurface: AppColors.bistre,
@@ -125,6 +133,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? background,
     Color? backgroundTop,
     Color? surface,
+    Color? cardSurface,
     Color? border,
     Color? track,
     Color? onSurface,
@@ -149,6 +158,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       background: background ?? this.background,
       backgroundTop: backgroundTop ?? this.backgroundTop,
       surface: surface ?? this.surface,
+      cardSurface: cardSurface ?? this.cardSurface,
       border: border ?? this.border,
       track: track ?? this.track,
       onSurface: onSurface ?? this.onSurface,
@@ -178,6 +188,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       background: Color.lerp(background, other.background, t)!,
       backgroundTop: Color.lerp(backgroundTop, other.backgroundTop, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
+      cardSurface: Color.lerp(cardSurface, other.cardSurface, t)!,
       border: Color.lerp(border, other.border, t)!,
       track: Color.lerp(track, other.track, t)!,
       onSurface: Color.lerp(onSurface, other.onSurface, t)!,

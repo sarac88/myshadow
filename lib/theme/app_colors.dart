@@ -34,8 +34,11 @@ class AppColors {
 	/// Fondo de pantalla: crema cálido.
 	static const Color linen = Color(0xFFF6F0E7);
 
-	/// Tarjetas, campos y chips inactivos.
+	/// Campos y chips inactivos.
 	static const Color parchment = Color(0xFFFBF7F1);
+
+	/// Tarjetas de contenido: un blanco apenas templado hacia el crema.
+	static const Color paper = Color(0xFFFEFCF8);
 
 	/// Bordes, separadores y rellenos suaves.
 	static const Color sand = Color(0xFFE7DCCD);

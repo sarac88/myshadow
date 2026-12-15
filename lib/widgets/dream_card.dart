@@ -22,7 +22,7 @@ class DreamCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.fromLTRB(18, 16, 10, 18),
         decoration: BoxDecoration(
-          color: palette.surface,
+          color: palette.cardSurface,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(

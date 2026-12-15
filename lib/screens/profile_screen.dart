@@ -159,7 +159,7 @@ class _StageCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: palette.surface,
+          color: palette.cardSurface,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Row(
@@ -240,7 +240,7 @@ class _LunaReadingCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: palette.surface,
+        color: palette.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -347,7 +347,7 @@ class _EmotionalClimate extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: palette.surface,
+        color: palette.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -482,7 +482,7 @@ class _RecurringSymbols extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: BoxDecoration(
-        color: palette.surface,
+        color: palette.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
