@@ -16,9 +16,6 @@ class DictationService {
 
 	bool _ready = false;
 
-	/// Lo llama el motor cuando deja de escuchar por su cuenta: por
-	/// silencio, por agotarse el tiempo o por error. La pantalla lo
-	/// rellena para poder apagar el botón cuando eso pase.
 	VoidCallback? onStopped;
 
 	bool get isListening => _speech.isListening;

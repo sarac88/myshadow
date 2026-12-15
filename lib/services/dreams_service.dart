@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
-import '../data/mock_dreams.dart';
 import '../models/dream.dart';
 import 'auth_service.dart';
 
@@ -19,9 +18,6 @@ class DreamsService {
 	CollectionReference<Map<String, dynamic>> get _collection {
 		final uid = AuthService.instance.uid;
 
-		// No debería pasar: a estas alturas el portero ya ha dejado entrar
-		// a alguien. Pero si pasa, mejor un error que lo diga a una
-		// colección llamada "null" llena de sueños de nadie.
 		if (uid == null) {
 			throw StateError('No hay sesión iniciada.');
 		}
@@ -80,18 +76,5 @@ class DreamsService {
 
 	Future<void> restoreDream(Dream dream) {
 		return _collection.doc(dream.id).set(dream.toMap());
-	}
-
-	/// Mete los sueños de ejemplo en la base. Para llamarla UNA vez
-	/// mientras desarrollamos; luego se borra.
-	Future<void> seedWithMockDreams() async {
-		final batch = FirebaseFirestore.instance.batch();
-
-		for (final dream in mockDreams) {
-		batch.set(_collection.doc(), dream.toMap());
-		}
-
-		// Un batch viaja de una vez: o entran los cinco o no entra ninguno.
-		await batch.commit();
 	}
 }
