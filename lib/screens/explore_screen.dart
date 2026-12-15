@@ -356,7 +356,7 @@ class _JourneySection extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 2),
             decoration: BoxDecoration(
-              color: AppPalette.of(context).surface,
+              color: AppPalette.of(context).cardSurface,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Column(

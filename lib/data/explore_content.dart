@@ -24,7 +24,7 @@ const List<Archetype> mockArchetypes = [
 			'un perseguidor, un desconocido inquietante o alguien que nos '
 			'irrita. Sentir miedo o rechazo ante ella es una pista de que hay '
 			'algo que integrar.',
-		relatedDreamIds: ['1', '3', '5'],
+		relatedTags: ['Sombra', 'Perseguidor', 'Desconocido', 'Miedo'],
 	),
 	Archetype(
 		name: 'Ánima y Ánimus',

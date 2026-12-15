@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../data/mock_dreams.dart';
 import '../models/dream.dart';
@@ -46,9 +47,19 @@ class DreamsService {
 			);
 	}
 
-	/// Guarda el sueño y devuelve el id que Firestore le ha puesto.
-	Future<String> addDream(Dream dream) async {
-		final doc = await _collection.add(dream.toMap());
+	/// Guarda el sueño y devuelve su id al momento, sin esperar a la red.
+	///
+	/// doc() inventa el id en el propio móvil. El Future de set(), en
+	/// cambio, no termina hasta que contesta el servidor: si lo
+	/// esperáramos, sin conexión nos quedaríamos aquí parados. El sueño ya
+	/// está en la copia local, y Firestore lo subirá cuando pueda.
+	String addDream(Dream dream) {
+		final doc = _collection.doc();
+
+		doc.set(dream.toMap()).catchError((Object error) {
+			debugPrint('No se pudo guardar el sueño: $error');
+		});
+
 		return doc.id;
 	}
 

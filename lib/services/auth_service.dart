@@ -20,6 +20,11 @@ class AuthService {
   /// verdad sobre la sesión: nadie debe fiarse de otra cosa.
   Stream<User?> authChanges() => _auth.authStateChanges();
 
+  /// Avisa cuando cambia el nombre. Hace falta porque al registrarse el
+  /// nombre llega un instante después que la sesión, con Inicio ya abierto.
+  Stream<String?> nameChanges() =>
+      _auth.userChanges().map((user) => user?.displayName);
+
   Future<void> signIn({required String email, required String password}) {
     return _auth.signInWithEmailAndPassword(
       email: email.trim(),

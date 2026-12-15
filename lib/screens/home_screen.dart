@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:my_shadow/widgets/wordmark.dart';
 
@@ -7,6 +9,7 @@ import '../theme/app_palette.dart';
 import '../utils/dates.dart';
 import '../utils/layout.dart';
 import '../widgets/buttons.dart';
+import '../services/auth_service.dart';
 import '../services/dictation_service.dart';
 import '../widgets/moon_orb.dart';
 import '../widgets/tag_editor.dart';
@@ -21,7 +24,7 @@ class HomeScreen extends StatefulWidget {
   });
 
   /// Guarda un sueño nuevo y devuelve el id que le ha tocado.
-  final Future<String> Function(Dream) onDreamCreated;
+  final String Function(Dream) onDreamCreated;
 
   /// Pide al armazón que cambie a la pestaña Diario.
   final VoidCallback onOpenJournal;
@@ -39,6 +42,10 @@ class _HomeScreenState extends State<HomeScreen> {
   List<String> _tags = [];
 
   bool _listening = false;
+
+  /// El nombre de la cuenta, para el saludo. Null si todavía no ha llegado.
+  String? _name = AuthService.instance.displayName;
+  StreamSubscription<String?>? _nameSubscription;
 
   /// Lo que ya había escrito antes de empezar a dictar. El motor
   /// devuelve siempre la frase entera desde el principio, así que lo
@@ -62,6 +69,10 @@ class _HomeScreenState extends State<HomeScreen> {
     // Cuando cualquiera de los dos gana o pierde el foco, hay que redibujar.
     focusNode.addListener(_onFocusChanged);
     tagFocusNode.addListener(_onFocusChanged);
+
+    _nameSubscription = AuthService.instance.nameChanges().listen((name) {
+      if (mounted) setState(() => _name = name);
+    });
   }
 
   void _onFocusChanged() => setState(() {});
@@ -126,6 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
     DictationService.instance.onStopped = null;
     if (_listening) DictationService.instance.stop();
 
+    _nameSubscription?.cancel();
     focusNode.removeListener(_onFocusChanged);
     focusNode.dispose();
     tagFocusNode.removeListener(_onFocusChanged);
@@ -151,17 +163,14 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {});
   }
 
-  Future<void> _onAnalyze() async {
+  void _onAnalyze() {
     final dream = Dream.draft(
       controller.text,
 	  tags: _tags,
       interpretation: fakeInterpretation(),
     );
 
-    final id = await widget.onDreamCreated(dream);
-
-    // _clearField hace setState, así que el guardia va antes que él.
-    if (!mounted) return;
+    final id = widget.onDreamCreated(dream);
 
     _clearField();
     // Con el id ya puesto, la hoja puede editarle las etiquetas.
@@ -209,7 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 28),
                   const MoonOrb(),
                   const SizedBox(height: 18),
-                  const _Greeting(name: 'Sara'),
+                  _Greeting(name: _name),
                 ],
                 const SizedBox(height: 28),
 
@@ -290,7 +299,8 @@ class _Header extends StatelessWidget {
 class _Greeting extends StatelessWidget {
   const _Greeting({required this.name});
 
-  final String name;
+  /// Null mientras no sepamos el nombre: entonces saludamos sin él.
+  final String? name;
 
   String get _salutation {
     final hour = DateTime.now().hour;
@@ -305,9 +315,12 @@ class _Greeting extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final palette = AppPalette.of(context);
 
+    final who = name?.trim() ?? '';
+    final greeting = who.isEmpty ? _salutation : '$_salutation, $who';
+
     return Column(
       children: [
-        Text('$_salutation, $name', style: text.bodyMedium),
+        Text(greeting, style: text.bodyMedium),
         const SizedBox(height: 10),
         Text(
           '¿Qué soñaste',

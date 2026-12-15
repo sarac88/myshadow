@@ -8,7 +8,7 @@ class Archetype {
 	this.bannerPath,
     this.whatItIs,
     this.howItAppears,
-    this.relatedDreamIds = const [],
+    this.relatedTags = const [],
   });
 
   final String name;
@@ -31,9 +31,12 @@ class Archetype {
   /// Cómo suele asomar en los sueños.
   final String? howItAppears;
 
-  /// Los sueños del diario donde aparece, por id. Guardamos ids y no
-  /// sueños enteros para no duplicar los datos en dos sitios.
-  final List<String> relatedDreamIds;
+  /// Las etiquetas que delatan a este arquetipo. Un sueño que lleve
+  /// alguna de ellas sale en «En tus sueños».
+  ///
+  /// Etiquetas y no ids: los ids son distintos en cada cuenta, así que
+  /// desde aquí no hay forma de saberlos.
+  final List<String> relatedTags;
 
   /// ¿Tiene contenido que enseñar en el modal de detalle?
   bool get hasDetail => whatItIs != null || howItAppears != null;

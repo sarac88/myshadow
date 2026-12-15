@@ -276,7 +276,7 @@ class _ArchetypeScores extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 6),
       decoration: BoxDecoration(
-        color: AppPalette.of(context).surface,
+        color: AppPalette.of(context).cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(

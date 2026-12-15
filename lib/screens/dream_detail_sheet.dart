@@ -513,7 +513,7 @@ class _InterpretationCard extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            'Generado por IA · Una lectura, no una certeza.',
+            'Lectura de ejemplo · Una mirada, no una certeza.',
             style: styles.bodyMedium?.copyWith(
               fontSize: 11.5,
               color: palette.onSurfaceMuted,

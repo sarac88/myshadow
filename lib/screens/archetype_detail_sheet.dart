@@ -4,6 +4,7 @@ import '../models/archetype.dart';
 import '../models/dream.dart';
 import '../theme/app_palette.dart';
 import '../utils/dates.dart';
+import '../utils/tags.dart';
 import '../widgets/sheet_close_button.dart';
 import 'dream_detail_sheet.dart';
 
@@ -34,12 +35,13 @@ class ArchetypeDetailSheet extends StatelessWidget {
   final Archetype archetype;
   final List<Dream> dreams;
 
-  /// Los sueños cuyo id está en la lista del arquetipo, en el orden
-  /// en que los nombra el arquetipo y no en el del diario.
+  /// Los sueños que llevan alguna de las etiquetas del arquetipo, en
+  /// el mismo orden que el diario: del más reciente al más antiguo.
   List<Dream> get _relatedDreams {
     return [
-      for (final id in archetype.relatedDreamIds)
-        ...dreams.where((dream) => dream.id == id),
+      for (final dream in dreams)
+        if (archetype.relatedTags.any((tag) => containsTag(dream.tags, tag)))
+          dream,
     ];
   }
 
