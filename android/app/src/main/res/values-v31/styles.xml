@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 (API 31) se inventó su propia pantalla de arranque: coge
+     el icono adaptativo, lo recorta en un círculo y lo planta sobre este
+     fondo. Dejándolo en blanco, el círculo se recorta a la vista y queda
+     un disco oscuro flotando.
+
+     Usamos el mismo color que el fondo del icono, así que el borde del
+     círculo desaparece y solo se ve la luna sobre la noche. -->
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background</item>
+    </style>
+</resources>

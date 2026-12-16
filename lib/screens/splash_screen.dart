@@ -156,7 +156,7 @@ class _Brand extends StatelessWidget {
 			const Wordmark(fontSize: 22, letterSpacing: 7),
 			const SizedBox(height: 14),
 			Text(
-			'Escucha lo que tu noche quiere decirte',
+			'Escucha lo que tu sombra quiere decirte',
 			style: styles.bodyMedium?.copyWith(
 				fontSize: 13,
 				color: palette.onSurface,

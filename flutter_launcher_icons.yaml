@@ -1,0 +1,38 @@
+# Genera los iconos de lanzador a partir de assets/icon/.
+# Las piezas las crea tool/gen_icon.py desde las lunas del proyecto.
+#
+#   dart run flutter_launcher_icons
+#
+# Hay que volver a lanzarlo cada vez que cambien las imágenes, y
+# después recompilar: el icono se mete en el binario, no se lee en
+# caliente.
+
+flutter_launcher_icons:
+  # El que se usa cuando no hay uno más específico.
+  image_path: "assets/icon/icon.png"
+
+  # --- Android ---------------------------------------------------
+  # Android no distingue claro de oscuro en el lanzador: enseña
+  # siempre este. Lo único que cambia con el tema del sistema es la
+  # capa monocroma, y solo si la persona activa los iconos temáticos.
+  android: "launcher_icon"
+  image_path_android: "assets/icon/icon.png"
+  adaptive_icon_background: "#13101C"
+  adaptive_icon_foreground: "assets/icon/icon-foreground.png"
+  adaptive_icon_monochrome: "assets/icon/icon-monochrome.png"
+
+  # --- iOS -------------------------------------------------------
+  ios: true
+
+  # El de siempre, y el que ve iOS cuando el sistema está en claro.
+  image_path_ios: "assets/icon/icon-light.png"
+
+  # iOS no admite transparencia en el icono normal.
+  remove_alpha_ios: true
+  background_color_ios: "#F6F0E7"
+
+  # iOS 18 en adelante. El oscuro va transparente a propósito: el
+  # sistema le pone detrás su propio fondo.
+  image_path_ios_dark_transparent: "assets/icon/icon-ios-dark.png"
+  image_path_ios_tinted_grayscale: "assets/icon/icon-ios-dark.png"
+  desaturate_tinted_to_grayscale_ios: true

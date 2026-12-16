@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El mismo arreglo para cuando el sistema está en oscuro.
+     Hace falta repetirlo: entre values-night y values-v31, Android se
+     queda con el de noche, así que sin esta carpeta el móvil en modo
+     oscuro volvería a enseñar el círculo. -->
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background</item>
+    </style>
+</resources>
