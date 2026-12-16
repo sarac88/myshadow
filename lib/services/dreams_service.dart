@@ -29,9 +29,6 @@ class DreamsService {
 	}
 
 	/// Los sueños, del más reciente al más antiguo.
-	///
-	/// Devuelve un Stream y no un Future: no es "dame los sueños" sino
-	/// "avísame siempre que cambien". Guardas uno y la lista se entera sola.
 	Stream<List<Dream>> watchDreams() {
 		return _collection
 			.orderBy('createdAt', descending: true)
@@ -43,12 +40,6 @@ class DreamsService {
 			);
 	}
 
-	/// Guarda el sueño y devuelve su id al momento, sin esperar a la red.
-	///
-	/// doc() inventa el id en el propio móvil. El Future de set(), en
-	/// cambio, no termina hasta que contesta el servidor: si lo
-	/// esperáramos, sin conexión nos quedaríamos aquí parados. El sueño ya
-	/// está en la copia local, y Firestore lo subirá cuando pueda.
 	String addDream(Dream dream) {
 		final doc = _collection.doc();
 

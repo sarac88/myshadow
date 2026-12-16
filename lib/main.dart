@@ -10,8 +10,6 @@ import 'theme/theme_scope.dart';
 Future<void> main() async {
 	WidgetsFlutterBinding.ensureInitialized();
 
-	// Las dos cosas que tienen que estar listas antes del primer frame:
-	// el tema que eligió la usuaria y la conexión con Firebase.
 	await Preferences.instance.init();
 
 	await Firebase.initializeApp(

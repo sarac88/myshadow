@@ -36,12 +36,6 @@ class _AppShellState extends State<AppShell> {
 
 	/// Manda un sueño nuevo a Firestore y devuelve su id.
 	String _addDream(Dream dream) {
-		// Sin setState: ya nos avisará el Stream. Y Firestore lo escribe
-		// primero en el móvil, así que el sueño aparece en el Diario
-		// aunque no haya cobertura; ya se sincronizará.
-		//
-		// Devolvemos el id porque quien interpreta necesita saber a qué
-		// documento se refiere para poder editarle las etiquetas.
 		return DreamsService.instance.addDream(dream);
 	}
 
@@ -125,9 +119,6 @@ class _NavBar extends StatelessWidget {
 		),
 		);
 
-		// El desenfoque solo se ve si la barra deja pasar lo que hay detrás.
-		// Eso pasa en el tema claro (blanco al 55%); en el oscuro es indigo
-		// opaco, así que allí nos ahorramos un efecto que nadie vería.
 		if (palette.navSurface.a < 1) {
 		bar = BackdropFilter(
 			filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
@@ -139,10 +130,6 @@ class _NavBar extends StatelessWidget {
 		child: Container(
 			height: kNavBarHeight,
 			margin: const EdgeInsets.fromLTRB(16, 0, 16, kNavBarMargin),
-			// El recorte es obligatorio: sin él, el BackdropFilter desenfocaría
-			// la pantalla entera y no solo lo que queda detrás de la barra.
-			// El borde lo pinta el Container por fuera, para que el recorte
-			// no se lo coma por los bordes.
 			clipBehavior: Clip.antiAlias,
 			decoration: BoxDecoration(
 			borderRadius: BorderRadius.circular(32),
@@ -226,9 +213,7 @@ class _Loading extends StatelessWidget {
   }
 }
 
-/// Cuando Firestore no contesta. Una lista vacía porque no hay sueños
-/// y una lista vacía porque falló la red no son lo mismo, y la usuaria
-/// tiene derecho a saber cuál de las dos le ha tocado.
+
 class _LoadError extends StatelessWidget {
   const _LoadError();
 

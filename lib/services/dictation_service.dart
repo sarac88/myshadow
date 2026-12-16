@@ -2,9 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 /// El dictado por voz.
-///
-/// Envuelve el paquete para que la pantalla no tenga que saber nada de
-/// él: solo preparar, empezar y parar.
 class DictationService {
 	DictationService._internal();
 
@@ -20,10 +17,7 @@ class DictationService {
 
 	bool get isListening => _speech.isListening;
 
-	/// Pide permiso y prepara el motor. Devuelve false si no hay manera:
-	/// permiso denegado, o un aparato sin reconocimiento de voz.
-	///
-	/// Solo hace el trabajo la primera vez; después devuelve lo que salió.
+	/// Pide permiso y prepara el motor. Devuelve false si no hay manera
 	Future<bool> prepare() async {
 		if (_ready) return true;
 
@@ -52,9 +46,6 @@ class DictationService {
 	}
 
 	/// Empieza a escuchar.
-	///
-	/// onWords se llama muchas veces, no una. Y cada vez llega la frase
-	/// entera desde el principio, no solo lo último que has dicho.
 	Future<void> start(ValueChanged<String> onWords) {
 		return _speech.listen(
 			onResult: (result) => onWords(result.recognizedWords),

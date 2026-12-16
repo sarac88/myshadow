@@ -19,8 +19,6 @@ class TagEditor extends StatefulWidget {
   final List<String> tags;
   final ValueChanged<List<String>> onChanged;
 
-  /// Opcional: quien nos usa puede querer enterarse de cuándo se está
-  /// escribiendo aquí. En Inicio hace falta; en la hoja de detalle no.
   final FocusNode? focusNode;
 
   @override

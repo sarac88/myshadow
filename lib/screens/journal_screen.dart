@@ -107,6 +107,9 @@ class _JournalScreenState extends State<JournalScreen> {
         SnackBar(
           content: Text('«${dream.title}» borrado'),
           duration: const Duration(seconds: 4),
+          // Con un botón, Flutter deja el aviso fijo hasta que lo tocas.
+          // Así vuelve a mandar la duración.
+          persist: false,
           action: SnackBarAction(
             label: 'Deshacer',
             onPressed: () => DreamsService.instance.restoreDream(dream),

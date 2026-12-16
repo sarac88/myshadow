@@ -19,7 +19,6 @@ class AppTheme {
 		return base.copyWith(
 		scaffoldBackgroundColor: palette.background,
 
-		// Aquí enganchamos nuestra paleta al tema.
 		extensions: [palette],
 
 		colorScheme: ColorScheme.fromSeed(

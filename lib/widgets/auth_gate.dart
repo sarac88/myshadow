@@ -6,9 +6,6 @@ import '../services/auth_service.dart';
 import 'app_shell.dart';
 
 /// Escucha a Firebase y decide qué pantalla toca.
-///
-/// Es el único sitio de la app que decide eso. Las pantallas de acceso
-/// solo piden iniciar o cerrar sesión; quien reacciona es este widget.
 class AuthGate extends StatelessWidget {
 	const AuthGate({super.key});
 
@@ -24,8 +21,6 @@ class AuthGate extends StatelessWidget {
 			);
 			}
 
-			// Cuando no hay nadie, el Stream emite null, así que hasData
-			// es false. No hace falta comparar con nada.
 			return snapshot.hasData ? const AppShell() : const LoginScreen();
 		},
 		);

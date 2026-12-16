@@ -5,12 +5,12 @@ import 'package:my_shadow/widgets/wordmark.dart';
 
 import '../data/mock_dreams.dart';
 import '../models/dream.dart';
+import '../services/auth_service.dart';
+import '../services/dictation_service.dart';
 import '../theme/app_palette.dart';
 import '../utils/dates.dart';
 import '../utils/layout.dart';
 import '../widgets/buttons.dart';
-import '../services/auth_service.dart';
-import '../services/dictation_service.dart';
 import '../widgets/moon_orb.dart';
 import '../widgets/tag_editor.dart';
 import '../widgets/theme_toggle_button.dart';
@@ -38,7 +38,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController controller = TextEditingController();
 
   /// Las etiquetas que se le están poniendo al sueño en marcha.
-  /// No es final: al guardar y al editar se sustituye la lista entera.
   List<String> _tags = [];
 
   bool _listening = false;
@@ -47,17 +46,11 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _name = AuthService.instance.displayName;
   StreamSubscription<String?>? _nameSubscription;
 
-  /// Lo que ya había escrito antes de empezar a dictar. El motor
-  /// devuelve siempre la frase entera desde el principio, así que lo
-  /// dictado hay que pegarlo detrás de esto y no encima.
   String _textBeforeDictation = '';
 
   // Nos dice si el campo tiene el cursor dentro.
   final FocusNode focusNode = FocusNode();
 
-  /// El del campito de las etiquetas. Lo necesitamos aquí porque la
-  /// pantalla se reorganiza según se esté escribiendo o no, y escribir
-  /// una etiqueta cuenta igual que escribir el relato.
   final FocusNode tagFocusNode = FocusNode();
 
   /// ¿Se está escribiendo en algún sitio de la tarjeta?
@@ -100,8 +93,6 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    // El motor para solo cuando te callas un rato. Cuando lo haga,
-    // que se entere el botón.
     DictationService.instance.onStopped = () {
       if (mounted) setState(() => _listening = false);
     };
@@ -149,13 +140,11 @@ class _HomeScreenState extends State<HomeScreen> {
   int get wordCount {
     final trimmed = controller.text.trim();
     if (trimmed.isEmpty) return 0;
-    // r'\s+' = "uno o más espacios, tabuladores o saltos de línea".
     return trimmed.split(RegExp(r'\s+')).length;
   }
 
   bool get _hasText => controller.text.trim().isNotEmpty;
 
-  /// Deja el campo limpio después de guardar.
   void _clearField() {
     controller.clear();
 	_tags = [];
@@ -173,7 +162,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final id = widget.onDreamCreated(dream);
 
     _clearField();
-    // Con el id ya puesto, la hoja puede editarle las etiquetas.
     showDreamDetail(context, dream.copyWith(id: id));
   }
 
@@ -277,8 +265,6 @@ class _Header extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         const Wordmark(),
-
-        // La fecha y la luna viajan juntas, pegadas al borde derecho.
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -379,10 +365,6 @@ class _DreamField extends StatelessWidget {
       color: palette.onSurfaceMuted,
     );
 
-    // Ahora el único borde es este, así que es él quien avisa de que
-    // el campo tiene el cursor dentro.
-    // También cuando se escribe una etiqueta: las etiquetas viven dentro
-    // de esta tarjeta, así que el borde tiene que seguirlas.
     final isFocused = focusNode.hasFocus || tagFocusNode.hasFocus;
 
     return AnimatedContainer(
@@ -413,10 +395,6 @@ class _DreamField extends StatelessWidget {
               cursorColor: palette.accent,
               style: dreamStyle,
               decoration: InputDecoration(
-                // El tema de la app le pone borde y relleno a todos los
-                // campos. Aquí sobran los dos: el marco lo pone el
-                // contenedor de fuera. Y hay que apagarlos uno a uno,
-                // porque "border" no manda sobre los otros dos.
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -432,8 +410,6 @@ class _DreamField extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // Una línea fina para que las etiquetas no se confundan
-          // con el final del relato.
           Container(height: 1, color: palette.border),
           const SizedBox(height: 12),
 

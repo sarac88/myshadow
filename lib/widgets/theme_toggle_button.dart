@@ -25,12 +25,9 @@ class ThemeToggleButton extends StatelessWidget {
           color: palette.onSurfaceMuted,
         ),
       ),
-      // El tooltip hace de etiqueta para los lectores de pantalla.
       tooltip: scope.isDark
           ? 'Cambiar al tema claro'
           : 'Cambiar al tema oscuro',
-      // Por defecto un IconButton ocupa 48 y estiraría las cabeceras.
-      // 44 es el mínimo que se puede tocar con el dedo sin fallar.
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints.tightFor(width: 44, height: 44),
     );

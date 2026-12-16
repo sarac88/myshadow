@@ -10,18 +10,12 @@ class AuthService {
 
   FirebaseAuth get _auth => FirebaseAuth.instance;
 
-  /// Quién está dentro ahora mismo, o null si no hay nadie.
   String? get uid => _auth.currentUser?.uid;
 
-  /// El nombre que puso al registrarse.
   String? get displayName => _auth.currentUser?.displayName;
 
-  /// Avisa cada vez que alguien entra o sale. Es la única fuente de
-  /// verdad sobre la sesión: nadie debe fiarse de otra cosa.
   Stream<User?> authChanges() => _auth.authStateChanges();
 
-  /// Avisa cuando cambia el nombre. Hace falta porque al registrarse el
-  /// nombre llega un instante después que la sesión, con Inicio ya abierto.
   Stream<String?> nameChanges() =>
       _auth.userChanges().map((user) => user?.displayName);
 
@@ -49,8 +43,6 @@ class AuthService {
   Future<void> signOut() => _auth.signOut();
 }
 
-/// Los errores de Firebase llegan en inglés y por código. Aquí se
-/// convierten en algo que una persona pueda leer.
 String authErrorMessage(FirebaseAuthException error) {
   switch (error.code) {
     case 'invalid-email':
